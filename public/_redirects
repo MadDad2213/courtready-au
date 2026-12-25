@@ -1,0 +1,2 @@
+# All known routes are prerendered into dist/<route>/index.html by scripts/prerender-seo.mjs.
+# Unknown paths fall through to dist/404.html with HTTP 404 (avoiding soft 404s).
