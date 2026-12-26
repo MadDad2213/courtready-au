@@ -1,0 +1,11 @@
+# Normalize line endings: store as LF in the repo, let Git convert on checkout
+# per the platform's config. Prevents whole-file diffs from CRLF/LF churn.
+* text=auto
+
+# Treat these as binary, no line-ending conversion
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.svg binary
+*.ico binary
+*.pdf binary
