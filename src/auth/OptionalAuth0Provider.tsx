@@ -1,20 +1,11 @@
 import { Auth0Provider, type AppState } from '@auth0/auth0-react';
-import { createContext, useContext, type ReactNode } from 'react';
-
-const domain = (import.meta.env.VITE_AUTH0_DOMAIN as string | undefined)?.trim() ?? '';
-const clientId = (import.meta.env.VITE_AUTH0_CLIENT_ID as string | undefined)?.trim() ?? '';
-
-const isPlaceholder = (value: string, marker: string) =>
-  value.length === 0 || value.toLowerCase().includes(marker);
-
-export const isAuth0Configured =
-  !isPlaceholder(domain, 'your-tenant') && !isPlaceholder(clientId, 'your-client-id');
-
-const Auth0ConfigContext = createContext<boolean>(false);
-
-export function useAuth0Configured(): boolean {
-  return useContext(Auth0ConfigContext);
-}
+import { type ReactNode } from 'react';
+import {
+  Auth0ConfigContext,
+  auth0ClientId,
+  auth0Domain,
+  isAuth0Configured,
+} from './auth0Config';
 
 function handleRedirectCallback(appState?: AppState) {
   const returnTo =
@@ -32,8 +23,8 @@ export function OptionalAuth0Provider({ children }: { children: ReactNode }) {
   return (
     <Auth0ConfigContext.Provider value={true}>
       <Auth0Provider
-        domain={domain}
-        clientId={clientId}
+        domain={auth0Domain}
+        clientId={auth0ClientId}
         authorizationParams={{
           redirect_uri: `${window.location.origin}/app`,
         }}

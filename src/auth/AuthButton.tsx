@@ -1,6 +1,6 @@
 import { useAuth0 } from '@auth0/auth0-react';
 import { LogIn, LogOut } from 'lucide-react';
-import { useAuth0Configured } from './OptionalAuth0Provider';
+import { useAuth0Configured } from './auth0Config';
 
 function ConfiguredAuthButton() {
   const { isAuthenticated, isLoading, user, error, loginWithRedirect, logout } = useAuth0();
