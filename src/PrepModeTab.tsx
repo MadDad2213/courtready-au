@@ -259,29 +259,42 @@ export function PrepModeTab({ exhibits, onPreviewExhibit }: PrepModeTabProps) {
             {JARGON_GLOSSARY.map((g) => (
               <div key={g.term} className="check-row">
                 <div className="check-row-main">
-                  <HelpCircle size={14} className="icon-warn" />
-                  <div>
-                    <div className="check-label-title">{g.term}</div>
-                    <div className="check-detail">{g.meaning}</div>
+                  <HelpCircle size={14} className="icon-warn" aria-hidden="true" />
+                  <div className="check-label-title">
+                    <strong>{g.term}</strong>
+                    <HelpTip label={g.term} text={g.meaning} />
                   </div>
                 </div>
               </div>
             ))}
           </div>
           <div className="check-list">
-            {AU_SUPPORT_LINKS.map((s) => (
-              <div key={s.name} className="check-row">
-                <div className="check-row-main">
-                  <Phone size={14} className="icon-ok" />
-                  <div>
-                    <div className="check-label-title">
-                      {s.name} — <span className="input-mono">{s.phone}</span>
+            {AU_SUPPORT_LINKS.map((s) => {
+              const isPhone = /^[\d\s]+$/.test(s.phone);
+              const telHref = isPhone ? `tel:${s.phone.replace(/\s+/g, '')}` : undefined;
+              return (
+                <div key={s.name} className="check-row">
+                  <div className="check-row-main">
+                    <Phone size={14} className="icon-ok" aria-hidden="true" />
+                    <div>
+                      <div className="check-label-title">
+                        {s.name} —{' '}
+                        {telHref ? (
+                          <a href={telHref} className="input-mono tabular-nums">
+                            {s.phone}
+                          </a>
+                        ) : (
+                          <a href="/support" className="input-mono">
+                            {s.phone}
+                          </a>
+                        )}
+                      </div>
+                      <div className="check-detail">{s.note}</div>
                     </div>
-                    <div className="check-detail">{s.note}</div>
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       </div>

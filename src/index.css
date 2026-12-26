@@ -1809,12 +1809,12 @@ tr.row-drag-over {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
-  height: 16px;
+  width: 17px;
+  height: 17px;
   border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-alt);
-  color: var(--navy);
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #64748b;
   font-family: inherit;
   font-size: 11px;
   font-weight: 700;
@@ -1825,6 +1825,8 @@ tr.row-drag-over {
 }
 
 [data-theme='dark'] .helptip-btn {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
   color: var(--sidebar-text);
 }
 
@@ -1840,25 +1842,38 @@ tr.row-drag-over {
   outline-offset: 2px;
 }
 
+@keyframes helptipFadeIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
 .helptip-popover {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 7px);
+  bottom: calc(100% + 8px);
   transform: translateX(-50%);
-  width: 240px;
-  padding: 8px 10px;
+  width: max-content;
+  max-width: 280px;
+  padding: 10px 12px;
   border-radius: 8px;
-  background: var(--navy);
-  border: 1px solid var(--navy-border);
-  color: var(--sidebar-text);
-  font-size: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  color: #1e293b;
+  font-size: 13px;
   font-weight: 400;
   line-height: 1.45;
   text-transform: none;
   letter-spacing: normal;
-  box-shadow: 0 6px 18px rgba(20, 33, 61, 0.24);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
   z-index: 60;
   pointer-events: auto;
+  animation: helptipFadeIn 150ms ease;
 }
 
 /* Sidebar Simple View / All Tools toggle */
