@@ -3,7 +3,7 @@ import { SiteLink } from './SiteLink';
 
 interface SiteHeaderProps {
   subtitle: string;
-  activeRoute: 'home' | 'guides' | 'support';
+  activeRoute: 'home' | 'guides' | 'support' | 'programs';
   showQuickExit?: boolean;
 }
 
@@ -50,6 +50,13 @@ export function SiteHeader({ subtitle, activeRoute, showQuickExit = false }: Sit
               aria-current={activeRoute === 'guides' ? 'page' : undefined}
             >
               Guides
+            </SiteLink>
+            <SiteLink
+              to="/programs"
+              className={`site-nav-link ${activeRoute === 'programs' ? 'active' : ''}`}
+              aria-current={activeRoute === 'programs' ? 'page' : undefined}
+            >
+              Programs
             </SiteLink>
             <SiteLink
               to="/support"

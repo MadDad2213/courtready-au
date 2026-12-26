@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { GUIDE_ARTICLES } from '../pages/guidesData';
 import { GuidesPage } from '../pages/GuidesPage';
 import { LandingPage } from '../pages/LandingPage';
+import { ProgramsDirectoryPage } from '../pages/ProgramsDirectoryPage';
 import { SupportDirectoryPage } from '../pages/SupportDirectoryPage';
 import { isTauriRuntime, navigateTo, parseRoute, type RouteMatch } from './router';
 
@@ -47,6 +48,13 @@ function getRouteMeta(route: RouteMatch): { title: string; description: string }
       title: 'Australian Family Law, Crisis & Support Directory | CourtReady AU',
       description:
         'Verified national and state/territory DFV, crisis, emergency housing, Legal Aid, Women’s Legal Services, ATSILS, and FASS contacts across Australia.',
+    };
+  }
+  if (route.kind === 'programs') {
+    return {
+      title: 'Australian Family Court Programs & Courses Directory | CourtReady AU',
+      description:
+        'Verified national and state/territory providers for parenting courses, Children’s Contact Services (CCS), AOD/rehab, behaviour change programs, and FDR mediation.',
     };
   }
   return { title: DEFAULT_TITLE, description: DEFAULT_DESC };
@@ -125,6 +133,10 @@ export function SiteRouter() {
 
   if (route.kind === 'support') {
     return <SupportDirectoryPage />;
+  }
+
+  if (route.kind === 'programs') {
+    return <ProgramsDirectoryPage />;
   }
 
   return <LandingPage />;

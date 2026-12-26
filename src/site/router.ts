@@ -25,7 +25,8 @@ export type RouteMatch =
   | { kind: 'landing' }
   | { kind: 'app'; tab?: NavTabId; sample: boolean }
   | { kind: 'guides'; slug?: string; notFound?: boolean }
-  | { kind: 'support' };
+  | { kind: 'support' }
+  | { kind: 'programs' };
 
 export function isTauriRuntime(): boolean {
   if (typeof window === 'undefined') return false;
@@ -51,6 +52,10 @@ export function parseRoute(pathname: string, search = '', isTauri = false): Rout
 
   if (path === '/support') {
     return { kind: 'support' };
+  }
+
+  if (path === '/programs') {
+    return { kind: 'programs' };
   }
 
   if (path === '/guides') {

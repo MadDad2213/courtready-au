@@ -53,6 +53,15 @@ const ROUTES = [
     priority: '0.9',
   },
   {
+    path: '/programs',
+    title: 'Australian Family Court Programs & Courses Directory | CourtReady AU',
+    headline: 'Australian Family Court Programs & Courses Directory',
+    description:
+      'Verified national and state/territory providers for parenting courses, Children’s Contact Services (CCS), AOD/rehab, behaviour change programs, and FDR mediation.',
+    schemaType: 'WebPage',
+    priority: '0.9',
+  },
+  {
     path: '/guides',
     title: 'Plain-English Family Court Guides | CourtReady AU',
     headline: 'Plain-English Family Court Guides',
@@ -117,7 +126,7 @@ function buildJsonLd(route) {
 }
 
 function buildFallbackBody(title, description) {
-  return `<div id="root"><main style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#1F2937"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><p><a href="/">Home</a> · <a href="/guides">Guides</a> · <a href="/support">Crisis &amp; Support</a> · <a href="/app">Open App — Free</a></p></main></div>`;
+  return `<div id="root"><main style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#1F2937"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><p><a href="/">Home</a> · <a href="/guides">Guides</a> · <a href="/programs">Programs</a> · <a href="/support">Crisis &amp; Support</a> · <a href="/app">Open App — Free</a></p></main></div>`;
 }
 
 function replaceMeta(html, route) {

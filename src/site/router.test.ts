@@ -5,6 +5,12 @@ import {
   restoreBackupLocalData,
 } from '../encryptedBackup';
 import {
+  entryMatchesProgram,
+  PROGRAM_CATEGORIES,
+  PROGRAM_JURISDICTIONS,
+  PROGRAMS_DIRECTORY,
+} from '../data/programsDirectory';
+import {
   entryMatchesCategory,
   isClosureActive,
   SUPPORT_CATEGORIES,
@@ -139,6 +145,34 @@ describe('site/router.ts', () => {
     expect(qldWls?.closureExpiresAt).toBe('2027-01-04');
     expect(isClosureActive(qldWls!, new Date('2026-12-24T00:00:00Z'))).toBe(true);
     expect(isClosureActive(qldWls!, new Date('2027-01-05T00:00:00Z'))).toBe(false);
+  });
+
+  it('routes /programs, keeps National separate, covers all jurisdictions, and supports multi-tag filtering', () => {
+    expect(parseRoute('/programs', '', false)).toEqual({ kind: 'programs' });
+    expect(PROGRAM_CATEGORIES).toEqual([
+      'All',
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'AOD / Rehab',
+      'Behaviour Change',
+      'FDR / Mediation',
+    ]);
+    for (const j of PROGRAM_JURISDICTIONS) {
+      expect(PROGRAMS_DIRECTORY.some((e) => e.jurisdiction === j)).toBe(true);
+    }
+    const qld = PROGRAMS_DIRECTORY.filter((e) => e.jurisdiction === 'QLD');
+    expect(qld.length).toBeGreaterThanOrEqual(5);
+    const raq = qld.find((e) => e.id === 'qld-raq');
+    expect(raq).toBeDefined();
+    expect(entryMatchesProgram(raq!, 'Parenting & Post-Separation')).toBe(true);
+    expect(entryMatchesProgram(raq!, 'Supervised Visits (CCS)')).toBe(true);
+    expect(entryMatchesProgram(raq!, 'FDR / Mediation')).toBe(true);
+    expect(entryMatchesProgram(raq!, 'AOD / Rehab')).toBe(false);
+    for (const entry of PROGRAMS_DIRECTORY) {
+      expect(entry.url.startsWith('https://')).toBe(true);
+      expect(entry.lastVerified).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(entry.programs.length).toBeGreaterThan(0);
+    }
   });
 
   it('collects and restores all tool localStorage sections for encrypted backups', () => {

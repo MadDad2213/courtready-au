@@ -1,0 +1,622 @@
+export type ProgramJurisdiction =
+  | 'National'
+  | 'SA'
+  | 'NSW'
+  | 'VIC'
+  | 'QLD'
+  | 'WA'
+  | 'TAS'
+  | 'NT'
+  | 'ACT';
+
+export type ProgramCategory =
+  | 'Parenting & Post-Separation'
+  | 'Supervised Visits (CCS)'
+  | 'AOD / Rehab'
+  | 'Behaviour Change'
+  | 'FDR / Mediation';
+
+export type ProgramFilterCategory = 'All' | ProgramCategory;
+
+export interface ProgramEntry {
+  id: string;
+  jurisdiction: ProgramJurisdiction;
+  programs: readonly ProgramCategory[];
+  name: string;
+  region: string;
+  phones: readonly string[];
+  hours?: string;
+  note?: string;
+  url: string;
+  urlLabel: string;
+  lastVerified: string;
+}
+
+export const PROGRAM_JURISDICTIONS: readonly ProgramJurisdiction[] = [
+  'National',
+  'SA',
+  'NSW',
+  'VIC',
+  'QLD',
+  'WA',
+  'TAS',
+  'NT',
+  'ACT',
+];
+
+export const PROGRAM_CATEGORIES: readonly ProgramFilterCategory[] = [
+  'All',
+  'Parenting & Post-Separation',
+  'Supervised Visits (CCS)',
+  'AOD / Rehab',
+  'Behaviour Change',
+  'FDR / Mediation',
+];
+
+export function entryMatchesProgram(
+  entry: ProgramEntry,
+  filter: ProgramFilterCategory,
+): boolean {
+  if (filter === 'All') return true;
+  return entry.programs.includes(filter);
+}
+
+const VERIFIED_DATE = '2026-12-26';
+
+export const PROGRAMS_DIRECTORY: readonly ProgramEntry[] = [
+  // National (5 entries — kept strictly separate from state providers)
+  {
+    id: 'nat-fral',
+    jurisdiction: 'National',
+    programs: ['Parenting & Post-Separation', 'FDR / Mediation'],
+    name: 'Family Relationship Advice Line (FRAL)',
+    region: 'Australia-wide',
+    phones: ['1800 050 321'],
+    hours: 'Mon–Fri 8am–8pm; Sat 10am–4pm local time',
+    note: 'Government-funded national line for family law information, parenting arrangements, and local service referrals.',
+    url: 'https://www.familyrelationships.gov.au/talk-someone/advice-line',
+    urlLabel: 'familyrelationships.gov.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'nat-fro',
+    jurisdiction: 'National',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'Family Relationships Online',
+    region: 'Australia-wide (directory)',
+    phones: [],
+    note: 'Official Australian Government finder for Family Relationship Centres, Children’s Contact Services (CCS), and parenting orders programs.',
+    url: 'https://www.familyrelationships.gov.au/',
+    urlLabel: 'familyrelationships.gov.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'nat-mensline',
+    jurisdiction: 'National',
+    programs: ['Behaviour Change', 'Parenting & Post-Separation'],
+    name: 'MensLine Australia',
+    region: 'Australia-wide',
+    phones: ['1300 78 99 78'],
+    hours: '24/7 phone, chat & video',
+    note: 'Free counselling for men navigating separation, fathering, anger management, and behaviour change.',
+    url: 'https://mensline.org.au/',
+    urlLabel: 'mensline.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'nat-mrs',
+    jurisdiction: 'National',
+    programs: ['Behaviour Change'],
+    name: "Men's Referral Service (No to Violence)",
+    region: 'Australia-wide',
+    phones: ['1300 766 491'],
+    hours: '24/7',
+    note: 'Primary national intake, assessment, and referral gateway to accredited Men’s Behaviour Change Programs (MBCP).',
+    url: 'https://ntv.org.au/',
+    urlLabel: 'ntv.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'nat-aod',
+    jurisdiction: 'National',
+    programs: ['AOD / Rehab'],
+    name: 'National Alcohol and Other Drug Hotline',
+    region: 'Australia-wide',
+    phones: ['1800 250 015'],
+    hours: '24/7',
+    note: 'Free, confidential line that automatically routes you to your state or territory ADIS counselling and referral service.',
+    url: 'https://www.medicarementalhealth.gov.au/',
+    urlLabel: 'medicarementalhealth.gov.au',
+    lastVerified: VERIFIED_DATE,
+  },
+
+  // Queensland (QLD)
+  {
+    id: 'qld-raq',
+    jurisdiction: 'QLD',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'Relationships Australia QLD',
+    region: 'Statewide QLD',
+    phones: ['1300 364 277'],
+    note: 'Parenting after separation courses, Family Dispute Resolution (FDR), and supervised visits/changeovers.',
+    url: 'https://raq.org.au/',
+    urlLabel: 'raq.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'qld-centacare-seq',
+    jurisdiction: 'QLD',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'Centacare Family & Relationship Services',
+    region: 'Brisbane & South East QLD',
+    phones: ['1300 236 822'],
+    note: 'Children’s Contact Services, post-separation parenting programs, and family mediation across SE QLD.',
+    url: 'https://centacare.com/',
+    urlLabel: 'centacare.com',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'qld-unitingcare-ccs',
+    jurisdiction: 'QLD',
+    programs: ['Supervised Visits (CCS)'],
+    name: 'UnitingCare QLD (Children’s Contact Service)',
+    region: 'Logan & South East QLD',
+    phones: ['07 3442 1500', '1300 761 842'],
+    note: 'Supervised visits and neutral changeovers; both parents complete separate intake before scheduling.',
+    url: 'https://www.unitingcareqld.com.au/',
+    urlLabel: 'unitingcareqld.com.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'qld-centacare-fnq',
+    jurisdiction: 'QLD',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'Centacare FNQ',
+    region: 'Far North QLD (Cairns & region)',
+    phones: ['07 4044 0130'],
+    note: 'Regional family support, supervised contact, and post-separation mediation for Far North QLD.',
+    url: 'https://centacarefnq.org/',
+    urlLabel: 'centacarefnq.org',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'qld-llw',
+    jurisdiction: 'QLD',
+    programs: ['AOD / Rehab'],
+    name: 'Lives Lived Well (QLD)',
+    region: 'Statewide QLD',
+    phones: ['1300 727 957'],
+    note: 'Alcohol and other drug counselling, day programs, and residential rehabilitation across Queensland.',
+    url: 'https://www.liveslivedwell.org.au/',
+    urlLabel: 'liveslivedwell.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'qld-adis',
+    jurisdiction: 'QLD',
+    programs: ['AOD / Rehab'],
+    name: 'Alcohol & Drug Information Service (ADIS QLD)',
+    region: 'Statewide QLD',
+    phones: ['1800 177 833', '07 3837 5989'],
+    hours: '24/7',
+    note: 'Free confidential AOD counselling and referral line. 1800 177 833 (regional) / 07 3837 5989 (metro).',
+    url: 'https://www.turningpoint.org.au/',
+    urlLabel: 'turningpoint.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'qld-dvconnect-mensline',
+    jurisdiction: 'QLD',
+    programs: ['Behaviour Change'],
+    name: 'DVConnect Mensline (QLD)',
+    region: 'Statewide QLD',
+    phones: ['1800 600 636'],
+    hours: '9am–12am, 7 days',
+    note: 'Statewide telephone counselling, information, and referral to men’s behaviour change programs in QLD.',
+    url: 'https://www.dvconnect.org/mensline/other-services/',
+    urlLabel: 'dvconnect.org/mensline',
+    lastVerified: VERIFIED_DATE,
+  },
+
+  // New South Wales (NSW)
+  {
+    id: 'nsw-ransw',
+    jurisdiction: 'NSW',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'Behaviour Change',
+      'FDR / Mediation',
+    ],
+    name: 'Relationships Australia NSW',
+    region: 'Statewide NSW',
+    phones: ['1300 364 277'],
+    note: 'Post-separation parenting courses, FDR mediation, supervised visits/changeovers, and behaviour change groups.',
+    url: 'https://www.relationshipsnsw.org.au/',
+    urlLabel: 'relationshipsnsw.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'nsw-catholiccare-sydney',
+    jurisdiction: 'NSW',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'CatholicCare Sydney',
+    region: 'Greater Sydney',
+    phones: ['02 9509 1111'],
+    note: 'Children’s Contact Service, parenting education, and family dispute resolution across Sydney.',
+    url: 'https://www.familyrelationships.gov.au/',
+    urlLabel: 'familyrelationships.gov.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'nsw-uniting',
+    jurisdiction: 'NSW',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'Uniting NSW.ACT Family Services',
+    region: 'NSW & ACT',
+    phones: ['1800 864 846'],
+    note: 'Family services, parenting support, and dispute resolution across regional and metro NSW.',
+    url: 'https://www.uniting.org/',
+    urlLabel: 'uniting.org',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'nsw-adis',
+    jurisdiction: 'NSW',
+    programs: ['AOD / Rehab'],
+    name: 'Alcohol & Drug Information Service (ADIS NSW)',
+    region: 'Statewide NSW',
+    phones: ['1800 422 599', '02 9361 8000'],
+    hours: '24/7',
+    note: '1800 422 599 (regional) / 02 9361 8000 (metro). Free confidential AOD information and referrals.',
+    url: 'https://www.svhs.org.au/',
+    urlLabel: 'svhs.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'nsw-llw',
+    jurisdiction: 'NSW',
+    programs: ['AOD / Rehab'],
+    name: 'Lives Lived Well (NSW)',
+    region: 'Regional & Metro NSW',
+    phones: ['1300 727 957'],
+    note: 'Alcohol, drug, and mental health counselling, day programs, and residential rehabilitation.',
+    url: 'https://www.liveslivedwell.org.au/',
+    urlLabel: 'liveslivedwell.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+
+  // Victoria (VIC)
+  {
+    id: 'vic-rav',
+    jurisdiction: 'VIC',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'Behaviour Change',
+      'FDR / Mediation',
+    ],
+    name: 'Relationships Australia Victoria',
+    region: 'Statewide VIC',
+    phones: ['1300 364 277', '1300 873 563'],
+    note: 'Parenting orders programs, Children’s Contact Services, FDR mediation, and Men’s Behaviour Change groups.',
+    url: 'https://www.relationshipsvictoria.org.au/',
+    urlLabel: 'relationshipsvictoria.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'vic-betterplace',
+    jurisdiction: 'VIC',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'Better Place Australia',
+    region: 'Melbourne SE & Gippsland (incl. Narre Warren & Sale)',
+    phones: ['1800 639 523'],
+    note: 'Supervised contact centres, changeovers, and family dispute resolution. Separate intake required for both parents.',
+    url: 'https://www.betterplaceaustralia.com.au/',
+    urlLabel: 'betterplaceaustralia.com.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'vic-catholiccare',
+    jurisdiction: 'VIC',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'CatholicCare Victoria',
+    region: 'Statewide VIC',
+    phones: ['1800 324 924'],
+    note: 'Post-separation parenting programs, family mediation, and contact service referrals.',
+    url: 'https://www.familyrelationships.gov.au/',
+    urlLabel: 'familyrelationships.gov.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'vic-directline',
+    jurisdiction: 'VIC',
+    programs: ['AOD / Rehab'],
+    name: 'DirectLine (VIC AOD)',
+    region: 'Statewide VIC',
+    phones: ['1800 888 236'],
+    hours: '24/7',
+    note: 'Free confidential alcohol and other drug counselling and treatment referral across Victoria.',
+    url: 'https://www.turningpoint.org.au/',
+    urlLabel: 'turningpoint.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+
+  // South Australia (SA)
+  {
+    id: 'sa-rasa',
+    jurisdiction: 'SA',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'Behaviour Change',
+      'FDR / Mediation',
+    ],
+    name: 'Relationships Australia SA',
+    region: 'Statewide SA',
+    phones: ['1300 364 277', '1800 182 325'],
+    note: 'Children’s Contact Service, post-separation parenting courses, FDR mediation, and men’s behaviour change programs.',
+    url: 'https://www.rasa.org.au/',
+    urlLabel: 'rasa.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'sa-catholiccare',
+    jurisdiction: 'SA',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'CatholicCare SA',
+    region: 'Adelaide & regional SA',
+    phones: ['08 8210 8200'],
+    note: 'Family dispute resolution, post-separation parenting programs, and contact services.',
+    url: 'https://www.familyrelationships.gov.au/',
+    urlLabel: 'familyrelationships.gov.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'sa-adis',
+    jurisdiction: 'SA',
+    programs: ['AOD / Rehab'],
+    name: 'Alcohol & Drug Information Service (ADIS SA)',
+    region: 'Statewide SA',
+    phones: ['1300 131 340'],
+    hours: '8:30am–10pm daily',
+    note: 'Operated by Drug and Alcohol Services SA (DASSA). Confidential information, counselling, and treatment referrals.',
+    url: 'https://www.sahealth.sa.gov.au/',
+    urlLabel: 'sahealth.sa.gov.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'sa-llw',
+    jurisdiction: 'SA',
+    programs: ['AOD / Rehab'],
+    name: 'Lives Lived Well (SA)',
+    region: 'Selected SA regions',
+    phones: ['1300 727 957'],
+    note: 'AOD counselling and support services in parts of South Australia.',
+    url: 'https://www.liveslivedwell.org.au/',
+    urlLabel: 'liveslivedwell.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+
+  // Western Australia (WA)
+  {
+    id: 'wa-rawa',
+    jurisdiction: 'WA',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'Relationships Australia WA',
+    region: 'Perth & regional WA',
+    phones: ['08 6164 0555', '1300 364 277'],
+    note: 'Post-separation parenting education, family dispute resolution, and Children’s Contact Services.',
+    url: 'https://www.relationships.org.au/',
+    urlLabel: 'relationships.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'wa-centrecare',
+    jurisdiction: 'WA',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'Centrecare WA',
+    region: 'Perth, Goldfields & South West WA',
+    phones: ['08 9325 6644'],
+    note: 'Family dispute resolution, parenting programs, and regional supervised contact centres.',
+    url: 'https://www.centrecare.com.au/',
+    urlLabel: 'centrecare.com.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'wa-adis',
+    jurisdiction: 'WA',
+    programs: ['AOD / Rehab'],
+    name: 'Alcohol & Drug Support Line (WA)',
+    region: 'Statewide WA',
+    phones: ['1800 198 024', '08 9442 5000'],
+    hours: '24/7',
+    note: '1800 198 024 (regional) / 08 9442 5000 (metro). Confidential counselling and rehab referrals.',
+    url: 'https://www.turningpoint.org.au/',
+    urlLabel: 'turningpoint.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+
+  // Tasmania (TAS)
+  {
+    id: 'tas-ra',
+    jurisdiction: 'TAS',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'Behaviour Change',
+      'FDR / Mediation',
+    ],
+    name: 'Relationships Australia Tasmania',
+    region: 'Statewide TAS',
+    phones: ['1300 364 277', '1800 243 232'],
+    note: 'Parenting after separation, supervised contact/changeovers, FDR mediation, and behaviour change referrals.',
+    url: 'https://tas.relationships.org.au/',
+    urlLabel: 'tas.relationships.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'tas-catholiccare',
+    jurisdiction: 'TAS',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'CatholicCare Tasmania',
+    region: 'Statewide TAS',
+    phones: ['1800 819 447'],
+    note: 'Children’s Contact Services, parenting support, and family dispute resolution across Tasmania.',
+    url: 'https://www.familyrelationships.gov.au/',
+    urlLabel: 'familyrelationships.gov.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'tas-adis',
+    jurisdiction: 'TAS',
+    programs: ['AOD / Rehab'],
+    name: 'Alcohol & Drug Information Service (ADIS TAS)',
+    region: 'Statewide TAS',
+    phones: ['1800 811 994'],
+    hours: '24/7',
+    note: 'Confidential AOD counselling, information, and treatment referrals in Tasmania.',
+    url: 'https://www.turningpoint.org.au/',
+    urlLabel: 'turningpoint.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+
+  // Northern Territory (NT)
+  {
+    id: 'nt-ra',
+    jurisdiction: 'NT',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'Relationships Australia NT',
+    region: 'Darwin, Alice Springs & NT',
+    phones: ['1300 364 277', '08 8923 4999'],
+    note: 'Post-separation parenting courses, FDR mediation, and Children’s Contact Services.',
+    url: 'https://nt.relationships.org.au/',
+    urlLabel: 'nt.relationships.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'nt-catholiccare',
+    jurisdiction: 'NT',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'Behaviour Change',
+      'FDR / Mediation',
+    ],
+    name: 'CatholicCare NT',
+    region: 'Darwin, Alice Springs & Katherine',
+    phones: ['08 8944 2000', '08 8958 1138'],
+    note: 'Darwin: 08 8944 2000 · Alice Springs: 08 8958 1138. Coordinates MBCP groups, parenting support, and CCS.',
+    url: 'https://www.familyrelationships.gov.au/',
+    urlLabel: 'familyrelationships.gov.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'nt-adis',
+    jurisdiction: 'NT',
+    programs: ['AOD / Rehab'],
+    name: 'Alcohol & Drug Information Service (ADIS NT)',
+    region: 'Statewide NT',
+    phones: ['1800 131 350'],
+    hours: '24/7',
+    note: 'Confidential AOD support, information, and referral across the Northern Territory.',
+    url: 'https://www.turningpoint.org.au/',
+    urlLabel: 'turningpoint.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+
+  // Australian Capital Territory (ACT)
+  {
+    id: 'act-racr',
+    jurisdiction: 'ACT',
+    programs: [
+      'Parenting & Post-Separation',
+      'Supervised Visits (CCS)',
+      'FDR / Mediation',
+    ],
+    name: 'Relationships Australia Canberra & Region',
+    region: 'ACT & South-Eastern NSW',
+    phones: ['02 6122 7100'],
+    note: 'Children’s Contact Service, post-separation parenting courses, and family dispute resolution.',
+    url: 'https://www.racr.org.au/',
+    urlLabel: 'racr.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'act-everyman',
+    jurisdiction: 'ACT',
+    programs: ['Behaviour Change'],
+    name: 'EveryMan Australia',
+    region: 'ACT & surrounding region',
+    phones: ['02 6230 6999'],
+    note: 'Primary ACT provider for men’s intake, counselling, and accredited behaviour change programs.',
+    url: 'https://ntv.org.au/',
+    urlLabel: 'ntv.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+  {
+    id: 'act-adis',
+    jurisdiction: 'ACT',
+    programs: ['AOD / Rehab'],
+    name: 'Alcohol & Drug Information Service (ADIS ACT)',
+    region: 'ACT',
+    phones: ['02 6207 9977'],
+    hours: '24/7',
+    note: 'Confidential alcohol and other drug support and referral line for the ACT.',
+    url: 'https://www.turningpoint.org.au/',
+    urlLabel: 'turningpoint.org.au',
+    lastVerified: VERIFIED_DATE,
+  },
+];

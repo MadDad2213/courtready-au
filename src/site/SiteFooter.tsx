@@ -58,6 +58,7 @@ export function SiteFooter() {
           <SiteLink to="/app">Open App</SiteLink>
           <SiteLink to="/app?sample=1">Example Bundle</SiteLink>
           <SiteLink to="/guides">Guides</SiteLink>
+          <SiteLink to="/programs">Programs</SiteLink>
           <SiteLink to="/support">Crisis &amp; Support</SiteLink>
         </nav>
         <div className="site-footer-prefs" role="group" aria-label="Display preferences">

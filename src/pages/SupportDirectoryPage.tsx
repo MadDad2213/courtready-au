@@ -11,6 +11,7 @@ import {
 } from '../data/supportDirectory';
 import { SiteFooter } from '../site/SiteFooter';
 import { SiteHeader } from '../site/SiteHeader';
+import { SiteLink } from '../site/SiteLink';
 
 type JurisdictionFilter = 'All' | SupportJurisdiction;
 
@@ -91,7 +92,9 @@ export function SupportDirectoryPage() {
               referrals are arranged privately through each state&apos;s 24/7 DFV or homelessness
               gateway. <strong>Quick Exit</strong> switches this tab to bom.gov.au immediately,
               but it <em>cannot</em> erase browser history — if someone monitors your device, use a
-              private/incognito window or a safe device.
+              private/incognito window or a safe device. Looking for parenting courses, CCS, AOD, or
+              behaviour change programs? See the{' '}
+              <SiteLink to="/programs">Court Programs Directory</SiteLink>.
             </div>
           </div>
 
