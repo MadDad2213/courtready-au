@@ -396,6 +396,7 @@ export function App({
     message: '',
     percent: 0,
   });
+  const isBusy = progress.phase === 'building';
 
   // File System Access API state
   const [linkedFolderHandle, setLinkedFolderHandle] = useState<FileSystemDirectoryHandle | null>(
@@ -1460,7 +1461,6 @@ export function App({
     }
   };
 
-  const isBusy = progress.phase === 'building';
   const totalActiveBytes = useMemo(
     () => activeExhibits.reduce((sum, item) => sum + item.sizeBytes, 0),
     [activeExhibits],
