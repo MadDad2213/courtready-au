@@ -11,7 +11,13 @@ import {
   SUPPORT_DIRECTORY,
   SUPPORT_JURISDICTIONS,
 } from '../data/supportDirectory';
-import { GUIDE_ARTICLES } from '../pages/guidesData';
+import {
+  filterGuides,
+  GUIDE_ARTICLES,
+  GUIDE_STAGES,
+  getGuideNeighbors,
+  getGuidesInOrder,
+} from '../pages/guidesData';
 import { GUIDE_SUMMARIES, normalizePathname, parseRoute, VALID_NAV_TABS } from './router';
 
 describe('site/router.ts', () => {
@@ -61,12 +67,42 @@ describe('site/router.ts', () => {
 
   it('keeps guide summaries and full guide articles in sync with valid target tabs and review metadata', () => {
     expect(GUIDE_ARTICLES.map((g) => g.slug)).toEqual(GUIDE_SUMMARIES.map((g) => g.slug));
+    const slugSet = new Set(GUIDE_ARTICLES.map((g) => g.slug));
+    const stageSet = new Set(GUIDE_STAGES.map((s) => s.id));
     for (const article of GUIDE_ARTICLES) {
       expect(article.sections.length).toBeGreaterThan(0);
       expect(article.lastReviewed).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(article.disclaimer.length).toBeGreaterThan(0);
       expect(VALID_NAV_TABS.has(article.targetTab)).toBe(true);
+      expect(stageSet.has(article.stage)).toBe(true);
+      const sectionIds = new Set(article.sections.map((s) => s.id));
+      expect(sectionIds.size).toBe(article.sections.length);
+      for (const rel of article.relatedSlugs) {
+        expect(slugSet.has(rel)).toBe(true);
+      }
     }
+  });
+
+  it('orders guides chronologically, computes prev/next neighbors, and filters by stage or search', () => {
+    const ordered = getGuidesInOrder();
+    expect(ordered).toHaveLength(10);
+    expect(ordered.map((g) => g.order)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+
+    const firstNeighbors = getGuideNeighbors(ordered[0].slug);
+    expect(firstNeighbors.prev).toBeUndefined();
+    expect(firstNeighbors.next?.slug).toBe(ordered[1].slug);
+
+    const middleNeighbors = getGuideNeighbors(ordered[4].slug);
+    expect(middleNeighbors.prev?.slug).toBe(ordered[3].slug);
+    expect(middleNeighbors.next?.slug).toBe(ordered[5].slug);
+
+    const lastNeighbors = getGuideNeighbors(ordered[9].slug);
+    expect(lastNeighbors.prev?.slug).toBe(ordered[8].slug);
+    expect(lastNeighbors.next).toBeUndefined();
+
+    expect(filterGuides('filing', '').every((g) => g.stage === 'filing')).toBe(true);
+    expect(filterGuides('all', 'harman').some((g) => g.slug === 'harman-undertaking-restricted-documents')).toBe(true);
+    expect(filterGuides('all', 'zzzz-nonexistent-keyword')).toHaveLength(0);
   });
 
   it('routes /support, includes Triple Zero and Crisis & Support, and covers all 8 states/territories', () => {
