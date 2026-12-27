@@ -1,65 +1,122 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CSSProperties } from 'react';
+import { createPortal } from 'react-dom';
 
 interface HelpTipProps {
   label: string;
-  text: string;
+  tip: string;
+  side?: 'top' | 'bottom';
 }
 
-export function HelpTip({ label, text }: HelpTipProps) {
+export function HelpTip({ label, tip, side = 'top' }: HelpTipProps) {
   const [open, setOpen] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const wrapRef = useRef<HTMLSpanElement | null>(null);
-  const tipId = useId();
-  const visible = open || hovered;
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const [coords, setCoords] = useState({ top: 0, left: 0 });
+
+  const updatePosition = useCallback(() => {
+    if (!btnRef.current) return;
+    const rect = btnRef.current.getBoundingClientRect();
+    const offset = 8;
+    setCoords({
+      top: side === 'top' ? rect.top - offset : rect.bottom + offset,
+      left: rect.left + rect.width / 2,
+    });
+  }, [side]);
+
+  const close = useCallback(() => setOpen(false), []);
 
   useEffect(() => {
-    if (!visible) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) {
-        setOpen(false);
-        setHovered(false);
-      }
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') close();
     };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setOpen(false);
-        setHovered(false);
-      }
+    const onClick = (event: MouseEvent) => {
+      if (btnRef.current?.contains(event.target as Node)) return;
+      if (tipRef.current?.contains(event.target as Node)) return;
+      close();
     };
-    document.addEventListener('mousedown', onPointerDown);
-    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('click', onClick);
     return () => {
-      document.removeEventListener('mousedown', onPointerDown);
-      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('click', onClick);
     };
-  }, [visible]);
+  }, [open, close]);
+
+  useEffect(() => {
+    if (!open) return;
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+      window.removeEventListener('scroll', updatePosition, true);
+    };
+  }, [open, updatePosition]);
+
+  const isCoarse =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(pointer: coarse)').matches;
+
+  const handleTrigger = () => {
+    if (isCoarse) setOpen((prev) => !prev);
+  };
+
+  const tipId = `tip-${label.replace(/\s+/g, '-').toLowerCase()}`;
+  const baseTransform =
+    side === 'top' ? 'translate(-50%, -100%)' : 'translate(-50%, 0)';
 
   return (
-    <span
-      className="helptip-wrap"
-      ref={wrapRef}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-    >
+    <>
       <button
+        ref={btnRef}
         type="button"
         className="helptip-btn"
-        aria-label={`What does ${label} mean?`}
-        aria-expanded={visible}
+        aria-label={`Explanation for ${label}`}
+        aria-expanded={open}
         aria-controls={tipId}
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setOpen((v) => !v);
+        onMouseEnter={() => {
+          if (!isCoarse) setOpen(true);
         }}
+        onMouseLeave={() => {
+          if (!isCoarse) setOpen(false);
+        }}
+        onFocus={() => {
+          if (!isCoarse) setOpen(true);
+        }}
+        onBlur={() => {
+          if (!isCoarse) setOpen(false);
+        }}
+        onClick={handleTrigger}
       >
         ?
       </button>
-      {visible && (
-        <span id={tipId} role="tooltip" className="helptip-popover">
-          {text}
-        </span>
-      )}
-    </span>
+      {open &&
+        createPortal(
+          <div
+            ref={tipRef}
+            id={tipId}
+            role="tooltip"
+            className="helptip-popover"
+            style={{
+              top: coords.top,
+              left: coords.left,
+              '--helptip-base-transform': baseTransform,
+            } as CSSProperties}
+          >
+            <p>{tip}</p>
+            <span
+              className="helptip-caret"
+              style={
+                side === 'top'
+                  ? { bottom: '-6px' }
+                  : { top: '-6px', transform: 'rotate(180deg)' }
+              }
+            />
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }

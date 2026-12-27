@@ -2443,7 +2443,7 @@ export function App({
                       Deponent
                       <HelpTip
                         label="Deponent"
-                        text="The person whose sworn or affirmed statement (affidavit) these documents support."
+                        tip="The person whose sworn or affirmed statement (affidavit) these documents support."
                       />
                     </label>
                     <input
@@ -2469,7 +2469,7 @@ export function App({
                       Exhibit / Annexure Prefix
                       <HelpTip
                         label="Annexure"
-                        text="A supporting document (like an email or receipt) attached to an affidavit and labelled EX-1, EX-2."
+                        tip="A supporting document (like an email or receipt) attached to an affidavit and labelled EX-1, EX-2."
                       />
                     </label>
                     <input
@@ -2519,7 +2519,7 @@ export function App({
                     Annexure Certificates (Rule 8.15)
                     <HelpTip
                       label="Annexure"
-                      text="A supporting document (like an email or receipt) attached to an affidavit and labelled EX-1, EX-2."
+                      tip="A supporting document (like an email or receipt) attached to an affidavit and labelled EX-1, EX-2."
                     />
                   </label>
                   <label
@@ -2530,7 +2530,7 @@ export function App({
                     Division (Rule 5.08):
                     <HelpTip
                       label="Which Division am I in?"
-                      text="Check your court cover sheet or ComCourts file. Most family law matters start in Division 2 (interim affidavits capped at 10 pages / 5 annexures). Complex matters transferred up are Division 1 (25 pages / 10 annexures). Choose Final / Exempt for trial affidavits or when leave/exemptions apply."
+                      tip="Check your court cover sheet or ComCourts file. Most family law matters start in Division 2 (interim affidavits capped at 10 pages / 5 annexures). Complex matters transferred up are Division 1 (25 pages / 10 annexures). Choose Final / Exempt for trial affidavits or when leave/exemptions apply."
                     />
                     <select
                       className="select select-compact"
@@ -3044,7 +3044,7 @@ export function App({
                                       Harman Guard (Rule 6.27)
                                       <HelpTip
                                         label="Harman Undertaking"
-                                        text="A court rule (Rule 6.27) forbidding reuse of subpoenaed or disclosed documents outside this case without leave."
+                                        tip="A court rule (Rule 6.27) forbidding reuse of subpoenaed or disclosed documents outside this case without leave."
                                       />
                                     </span>
                                   )}

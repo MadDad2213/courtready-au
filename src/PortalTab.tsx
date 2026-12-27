@@ -312,7 +312,7 @@ export function PortalTab({
               Rule 5.08
               <HelpTip
                 label="Rule 5.08"
-                text="FCFCOA rule capping interim/interlocutory affidavits at 10 pages and 5 annexures (Div 2) or 25 pages and 10 annexures (Div 1)."
+                tip="FCFCOA rule capping interim/interlocutory affidavits at 10 pages and 5 annexures (Div 2) or 25 pages and 10 annexures (Div 1)."
               />
               .
             </p>
@@ -332,7 +332,7 @@ export function PortalTab({
             Filing Mode (Rule 5.08):
             <HelpTip
               label="Rule 5.08"
-              text="FCFCOA rule capping interim/interlocutory affidavits at 10 pages and 5 annexures (Div 2) or 25 pages and 10 annexures (Div 1)."
+              tip="FCFCOA rule capping interim/interlocutory affidavits at 10 pages and 5 annexures (Div 2) or 25 pages and 10 annexures (Div 1)."
             />
             <select
               className="select select-compact"
@@ -346,7 +346,7 @@ export function PortalTab({
             </select>
             <HelpTip
               label="Tender Bundle"
-              text="An indexed PDF folder of all documents you plan to rely on at a hearing or trial."
+              tip="An indexed PDF folder of all documents you plan to rely on at a hearing or trial."
             />
           </label>
         </div>

@@ -614,11 +614,11 @@ export function LawLibraryTab() {
                   <a
                     href={entry.officialUrl}
                     target="_blank"
-                    rel="noopener"
-                    className="law-official-link"
+                    rel="noopener noreferrer"
+                    className="law-external-link"
                   >
-                    <ExternalLink size={12} aria-hidden="true" />{' '}
                     {entry.officialLabel || 'Open Official Legislation'}
+                    <ExternalLink size={14} aria-hidden="true" />
                   </a>
                 </div>
               )}

@@ -3,8 +3,6 @@ import { HelpTip } from './HelpTip';
 import {
   CheckSquare,
   Eye,
-  HelpCircle,
-  Phone,
   Pin,
   PinOff,
   Square,
@@ -35,38 +33,38 @@ const PRE_HEARING_ITEMS = [
   'Harman undertaking & s 114Q / Rule 8.11 privacy check completed',
 ];
 
-const JARGON_GLOSSARY: Array<{ term: string; meaning: string }> = [
+export const GLOSSARY_TERMS = [
   {
     term: 'Interlocutory / Interim',
-    meaning: 'Temporary orders made while the case is still progressing toward a final hearing.',
+    tip: 'A temporary court order made before the final hearing. It is not the final decision.',
   },
   {
     term: 'Jurat',
-    meaning: 'The formal signing block at the end of an affidavit signed before a JP or lawyer.',
+    tip: 'A formal written statement confirming the facts in an affidavit are true.',
   },
   {
     term: 'Ex parte',
-    meaning: 'An urgent application heard by the Court without the other party present yet.',
+    tip: 'A court application made without notifying the other party. Used in urgent situations.',
   },
   {
     term: 'Conduct money',
-    meaning: 'Reasonable travel/production allowance paid when serving a subpoena on a witness.',
+    tip: 'A payment made to the court to cover the cost of serving documents on the other party.',
   },
   {
     term: 'ICL',
-    meaning: 'Independent Children’s Lawyer appointed by the Court to represent the child’s best interests.',
+    tip: "Independent Child Lawyer - a lawyer appointed to represent the child's best interests.",
   },
   {
     term: 'Harman undertaking',
-    meaning: 'Rule barring reuse of subpoenaed/disclosed court documents outside the proceedings without Court leave.',
+    tip: 'A promise to the court to stop a pattern of abusive or vexatious filings. Breach can result in sanctions.',
   },
 ];
 
-const AU_SUPPORT_LINKS = [
-  { name: 'Family Relationships Advice Line', phone: '1800 050 321', note: 'Free family law & parenting information' },
-  { name: '1800RESPECT', phone: '1800 737 732', note: '24/7 domestic & family violence counselling' },
-  { name: 'Lifeline', phone: '13 11 14', note: '24/7 crisis support' },
-  { name: 'Legal Aid Commissions', phone: 'State-based', note: 'Free duty lawyer & s 102NA scheme enquiries' },
+export const AU_HELPLINES = [
+  { href: 'tel:1800050321', phone: '1800 050 321', label: 'Legal Aid (national)', phoneClass: 'support-phone' },
+  { href: 'tel:1800737732', phone: '1800 737 732', label: '1800RESPECT', phoneClass: 'support-phone' },
+  { href: 'tel:131114', phone: '13 11 14', label: 'Lifeline', phoneClass: 'support-phone' },
+  { href: '/support', phone: 'Legal Aid Commissions', label: 'State-based', phoneClass: 'support-link' },
 ];
 
 function loadPins(): PinnedNote[] {
@@ -234,13 +232,13 @@ export function PrepModeTab({ exhibits, onPreviewExhibit }: PrepModeTabProps) {
                       {item.startsWith('s 60I') && (
                         <HelpTip
                           label="s 60I Certificate"
-                          text="A certificate from a registered family dispute resolution practitioner confirming you attempted mediation (or are exempt)."
+                          tip="A certificate from a registered family dispute resolution practitioner confirming you attempted mediation (or are exempt)."
                         />
                       )}
                       {item.startsWith('Harman') && (
                         <HelpTip
                           label="Harman Undertaking"
-                          text="A court rule (Rule 6.27) forbidding reuse of subpoenaed or disclosed documents outside this case without leave."
+                          tip="A court rule (Rule 6.27) forbidding reuse of subpoenaed or disclosed documents outside this case without leave."
                         />
                       )}
                     </span>
@@ -256,45 +254,22 @@ export function PrepModeTab({ exhibits, onPreviewExhibit }: PrepModeTabProps) {
             <h3 className="panel-title">Plain-English Jargon &amp; AU Support</h3>
           </header>
           <div className="check-list" style={{ marginBottom: 12 }}>
-            {JARGON_GLOSSARY.map((g) => (
-              <div key={g.term} className="check-row">
-                <div className="check-row-main">
-                  <HelpCircle size={14} className="icon-warn" aria-hidden="true" />
-                  <div className="check-label-title">
-                    <strong>{g.term}</strong>
-                    <HelpTip label={g.term} text={g.meaning} />
-                  </div>
-                </div>
-              </div>
+            {GLOSSARY_TERMS.map((t) => (
+              <span className="glossary-term" key={t.term}>
+                <strong>{t.term}</strong>{' '}
+                <HelpTip label={t.term} tip={t.tip} />
+              </span>
             ))}
           </div>
-          <div className="check-list">
-            {AU_SUPPORT_LINKS.map((s) => {
-              const isPhone = /^[\d\s]+$/.test(s.phone);
-              const telHref = isPhone ? `tel:${s.phone.replace(/\s+/g, '')}` : undefined;
-              return (
-                <div key={s.name} className="check-row">
-                  <div className="check-row-main">
-                    <Phone size={14} className="icon-ok" aria-hidden="true" />
-                    <div>
-                      <div className="check-label-title">
-                        {s.name} —{' '}
-                        {telHref ? (
-                          <a href={telHref} className="input-mono tabular-nums">
-                            {s.phone}
-                          </a>
-                        ) : (
-                          <a href="/support" className="input-mono">
-                            {s.phone}
-                          </a>
-                        )}
-                      </div>
-                      <div className="check-detail">{s.note}</div>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
+          <div>
+            <ul className="support-list">
+              {AU_HELPLINES.map((helpline) => (
+                <li key={helpline.phone}>
+                  <a href={helpline.href} className={helpline.phoneClass}>{helpline.phone}</a>
+                  <span className="support-label">{helpline.label}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </section>
       </div>

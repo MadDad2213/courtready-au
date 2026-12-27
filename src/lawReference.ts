@@ -254,8 +254,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
       'Division 2: max 10 pages for the affidavit body and max 5 annexures.',
       'Final hearings / trials or court-ordered exemptions: standard interlocutory caps do not apply.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/cth/',
-    officialLabel: 'View Cth legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_reg/fcfcour2021130/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'rule-6-27',
@@ -268,8 +268,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Do not use subpoenaed or disclosed documents for collateral purposes (e.g. external complaints or media) without leave of the Court.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/cth/',
-    officialLabel: 'View Cth legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_reg/fcfcour2021130/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'rule-6-28',
@@ -282,8 +282,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Verify whether subpoenaed records (e.g. police, child protection, medical) are inspection-only or permitted to be copied before annexing.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/cth/',
-    officialLabel: 'View Cth legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_reg/fcfcour2021130/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'rule-8-11',
@@ -297,8 +297,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
       'Do not annex or redistribute restricted reports without court leave or express entitlement.',
       'Verify whether a document is marked restricted, sealed, or 16520048 before bundling.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/cth/',
-    officialLabel: 'View Cth legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_reg/fcfcour2021130/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'rule-8-15',
@@ -312,8 +312,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
       'Each annexure must be clearly labelled (e.g. "EX-1" or "JKL-A") and paginated consecutively.',
       'Include an Annexure Certificate signed by the witness (JP or Australian Legal Practitioner) identifying the annexure and deponent.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/cth/',
-    officialLabel: 'View Cth legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_reg/fcfcour2021130/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'rule-8-18',
@@ -327,8 +327,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
       'Include only relevant, primary documents referred to in the affidavit.',
       'Avoid duplicating identical exhibits or padding bundles with commentary.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/cth/',
-    officialLabel: 'View Cth legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_reg/fcfcour2021130/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'rule-10-12',
@@ -341,8 +341,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Ensure your Index of Annexures / Tender Bundle matches exact page ranges and includes PDF bookmarks for navigation.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/cth/',
-    officialLabel: 'View Cth legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_reg/fcfcour2021130/',
+    officialLabel: 'View on AustLII',
   },
 
   // =========================================================================
@@ -359,8 +359,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Every exhibit should tie directly to a fact in issue in your affidavit or orders sought.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/cth/',
-    officialLabel: 'View Evidence Act on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_act/evd1995106/s55.html',
+    officialLabel: 'View s 55 on AustLII',
   },
   {
     id: 'ev-s59-s69',
@@ -374,8 +374,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
       'Note that in Division 12A child-related proceedings (FLA s 69ZT), strict hearsay rules do not automatically apply unless the Court orders otherwise, though weight still matters.',
       'For financial/property or commercial exhibits, authentic business records (invoices, bank statements, school/medical records) fall under s 69.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/cth/',
-    officialLabel: 'View Evidence Act on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_act/evd1995106/s59.html',
+    officialLabel: 'View s 59 on AustLII',
   },
   {
     id: 'ev-s135-s138',
@@ -389,8 +389,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
       'Before annexing any audio/video recording or transcript, check the applicable state Surveillance/Listening Devices Act.',
       'Do not assume covert recordings will be admitted automatically.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/cth/',
-    officialLabel: 'View Evidence Act on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_act/evd1995106/s135.html',
+    officialLabel: 'View s 135 on AustLII',
   },
 
   // =========================================================================
@@ -407,6 +407,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
       'Set Split Limit to 30 MB (or 20–25 MB for safety margin) before exporting multi-part bundles.',
       'Upload 00_Index.pdf plus Part_1.pdf, Part_2.pdf, etc. in sequence.',
     ],
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_reg/fcfcour2021130/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'efiling-names',
@@ -419,6 +421,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Remove apostrophes (\') and replace "&" with "and" in both File Number and exhibit filenames.',
     ],
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_reg/fcfcour2021130/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'efiling-portfolio',
@@ -432,6 +436,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
       'Flatten or export individual PDFs rather than wrapping them inside a PDF Portfolio.',
       'Prefer searchable/OCR text PDFs over unsearchable image-only scans where possible.',
     ],
+    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_reg/fcfcour2021130/',
+    officialLabel: 'View on AustLII',
   },
 
   // =========================================================================
@@ -449,8 +455,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
       'Check for any interaction with FCFCOA parenting orders under Family Law Act s 68R.',
       'Annex certified copies of current orders and any SAPOL variation notices accurately.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/sa/',
-    officialLabel: 'View SA legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/sa/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'sa-surv',
@@ -463,8 +469,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Assess admissibility risk under Evidence Act s 138 before annexing any covert recording or transcript in SA.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/sa/',
-    officialLabel: 'View SA legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/sa/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'sa-cp',
@@ -477,8 +483,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Check whether DCP/subpoenaed files are subject to statutory non-disclosure or notifier-protection redactions.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/sa/',
-    officialLabel: 'View SA legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/sa/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'sa-lp',
@@ -491,8 +497,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Keep trust account statements, costs agreements, and itemised tax invoices indexed separately if costs or conduct issues arise.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/sa/',
-    officialLabel: 'View SA legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/sa/consol_act/',
+    officialLabel: 'View on AustLII',
   },
 
   // =========================================================================
@@ -509,8 +515,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Cross-check ADVO conditions against proposed FCFCOA parenting handover/communication orders (FLA s 68R).',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/nsw/',
-    officialLabel: 'View NSW legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/nsw/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'nsw-surv',
@@ -523,8 +529,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Verify consent and lawful-interest exceptions before relying on audio/video recordings.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/nsw/',
-    officialLabel: 'View NSW legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/nsw/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'nsw-cp',
@@ -537,8 +543,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Note s 29 protection of mandatory reporter identity and Children’s Court non-publication rules.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/nsw/',
-    officialLabel: 'View NSW legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/nsw/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'nsw-lp',
@@ -551,8 +557,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Retain costs agreements, itemised bills, and trust ledgers in chronological order.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/nsw/',
-    officialLabel: 'View NSW legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/nsw/consol_act/',
+    officialLabel: 'View on AustLII',
   },
 
   // =========================================================================
@@ -569,8 +575,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Ensure FVIO exceptions (e.g. permitting contact pursuant to a Family Law Act order) are accurately reflected.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/vic/',
-    officialLabel: 'View VIC legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/vic/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'vic-surv',
@@ -583,8 +589,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Distinguish between recording a conversation you are a party to and publishing/annexing it in proceedings.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/vic/',
-    officialLabel: 'View VIC legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/vic/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'vic-cp',
@@ -597,8 +603,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Check inspection/copying limits on DFFH subpoenaed records before bundling.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/vic/',
-    officialLabel: 'View VIC legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/vic/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'vic-lp',
@@ -611,8 +617,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Keep signed costs disclosures, invoices, and trust statements clearly dated.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/vic/',
-    officialLabel: 'View VIC legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/vic/consol_act/',
+    officialLabel: 'View on AustLII',
   },
 
   // =========================================================================
@@ -685,8 +691,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Check whether proceedings are in the Family Court of WA (State/Federal parallel) and attach current FVRO terms.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/wa/',
-    officialLabel: 'View WA legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/wa/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'wa-surv',
@@ -699,8 +705,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Check s 5/s 6 consent and lawful-interest rules before relying on covert recordings.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/wa/',
-    officialLabel: 'View WA legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/wa/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'wa-cp',
@@ -713,8 +719,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Ensure any protection/care records are annexed only where permitted by Court order.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/wa/',
-    officialLabel: 'View WA legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/wa/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'wa-lp',
@@ -727,8 +733,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Preserve costs agreements, trust statements, and itemised invoices.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/wa/',
-    officialLabel: 'View WA legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/wa/consol_act/',
+    officialLabel: 'View on AustLII',
   },
 
   // =========================================================================
@@ -745,8 +751,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Include current PFVO/FVO copies if relevant to parenting or s 102NA cross-examination.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/tas/',
-    officialLabel: 'View TAS legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/tas/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'tas-surv',
@@ -759,8 +765,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Verify consent and admissibility before annexing audio recordings or transcripts.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/tas/',
-    officialLabel: 'View TAS legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/tas/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'tas-cp',
@@ -773,8 +779,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Check statutory restrictions on publishing or redistributing child safety records.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/tas/',
-    officialLabel: 'View TAS legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/tas/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'tas-lp',
@@ -787,8 +793,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Index costs disclosures, bills, and trust ledgers cleanly.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/tas/',
-    officialLabel: 'View TAS legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/tas/consol_act/',
+    officialLabel: 'View on AustLII',
   },
 
   // =========================================================================
@@ -805,8 +811,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Attach current DVO terms and note any inconsistency with proposed parenting orders.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/nt/',
-    officialLabel: 'View NT legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/nt/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'nt-surv',
@@ -819,8 +825,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Check consent and Evidence Act s 138 admissibility before bundling recordings.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/nt/',
-    officialLabel: 'View NT legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/nt/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'nt-cp',
@@ -833,8 +839,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Protect reporter identities and verify subpoena inspection/copying rules.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/nt/',
-    officialLabel: 'View NT legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/nt/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'nt-lp',
@@ -847,8 +853,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Keep costs agreements and itemised tax invoices indexed.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/nt/',
-    officialLabel: 'View NT legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/nt/consol_act/',
+    officialLabel: 'View on AustLII',
   },
 
   // =========================================================================
@@ -865,8 +871,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Ensure FVO terms and any FCFCOA parenting orders are reconciled.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/act/',
-    officialLabel: 'View ACT legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/act/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'act-surv',
@@ -879,8 +885,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Check consent and Evidence Act s 138 discretion before relying on covert recordings.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/act/',
-    officialLabel: 'View ACT legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/act/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'act-cp',
@@ -893,8 +899,8 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Observe strict non-disclosure rules for protected child welfare information.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/act/',
-    officialLabel: 'View ACT legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/act/consol_act/',
+    officialLabel: 'View on AustLII',
   },
   {
     id: 'act-lp',
@@ -907,7 +913,9 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     checklist: [
       'Keep costs agreements, itemised bills, and trust statements clearly labelled.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/au/legis/act/',
-    officialLabel: 'View ACT legislation on AustLII',
+    officialUrl: 'https://www.austlii.edu.au/au/legis/act/consol_act/',
+    officialLabel: 'View on AustLII',
   },
 ];
+
+export const lawEntries = LAW_REFERENCE_ENTRIES;

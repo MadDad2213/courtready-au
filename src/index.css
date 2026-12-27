@@ -1195,18 +1195,86 @@ tr.row-drag-over {
   padding-top: 6px;
 }
 
-.law-official-link {
+.law-external-link {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  font-size: 12.5px;
-  font-weight: 600;
+  gap: 4px;
+  font-size: 13px;
   color: var(--accent);
   text-decoration: none;
+  transition: color 150ms ease-out;
 }
 
-.law-official-link:hover {
-  text-decoration: underline;
+.law-external-link:hover {
+  color: var(--accent-hover);
+}
+
+.law-external-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
+.glossary-term {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+  margin-bottom: 6px;
+}
+
+.support-list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.support-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.support-phone {
+  color: var(--accent);
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  transition: color 150ms ease-out;
+  touch-action: manipulation;
+}
+
+.support-phone:hover {
+  color: var(--accent-hover);
+}
+
+.support-phone:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
+.support-link {
+  color: var(--accent);
+  text-decoration: none;
+  touch-action: manipulation;
+}
+
+.support-link:hover {
+  color: var(--accent-hover);
+}
+
+.support-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-radius: 4px;
+}
+
+.support-label {
+  color: var(--text-muted);
+  font-size: 12.5px;
 }
 
 /* Diagnostics, Portal & FAQs */
@@ -1796,84 +1864,76 @@ tr.row-drag-over {
   text-align: center;
 }
 
-/* Accessible plain-English ? HelpTip */
-.helptip-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  vertical-align: middle;
-  margin-left: 5px;
-}
-
+/* Accessible plain-English HelpTip */
 .helptip-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 17px;
-  height: 17px;
-  border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #f1f5f9;
-  color: #64748b;
-  font-family: inherit;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
   font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-  padding: 0;
+  font-weight: 600;
   cursor: pointer;
-  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
-}
-
-[data-theme='dark'] .helptip-btn {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.18);
-  color: var(--sidebar-text);
+  padding: 0;
+  transition: color 150ms ease-out, border-color 150ms ease-out;
+  touch-action: manipulation;
 }
 
 .helptip-btn:hover,
 .helptip-btn:focus-visible {
-  background: var(--accent-soft);
+  color: var(--accent);
   border-color: var(--accent);
-  color: var(--accent-hover);
 }
 
 .helptip-btn:focus-visible {
   outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-@keyframes helptipFadeIn {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 4px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
+  outline-offset: 1px;
 }
 
 .helptip-popover {
+  position: fixed;
+  z-index: 1000;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: var(--shadow-sm);
+  padding: 10px 12px;
+  max-width: 280px;
+  min-width: 160px;
+  opacity: 0;
+  transform: var(--helptip-base-transform);
+  animation: helptip-in 150ms ease-out forwards;
+}
+
+.helptip-popover p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.helptip-caret {
   position: absolute;
   left: 50%;
-  bottom: calc(100% + 8px);
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 280px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.1);
-  color: #1e293b;
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 1.45;
-  text-transform: none;
-  letter-spacing: normal;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
-  z-index: 60;
-  pointer-events: auto;
-  animation: helptipFadeIn 150ms ease;
+  margin-left: -6px;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid var(--surface);
+}
+
+@keyframes helptip-in {
+  from { opacity: 0; transform: var(--helptip-base-transform) translateY(4px); }
+  to { opacity: 1; transform: var(--helptip-base-transform) translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .helptip-popover { animation: none; opacity: 1; }
 }
 
 /* Sidebar Simple View / All Tools toggle */

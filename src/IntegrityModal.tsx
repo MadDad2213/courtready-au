@@ -153,7 +153,7 @@ export function IntegrityModal({
                       Harman Undertaking Guard (Subpoenaed / Disclosed Document)
                       <HelpTip
                         label="Harman Undertaking"
-                        text="A court rule (Rule 6.27) forbidding reuse of subpoenaed or disclosed documents outside this case without leave."
+                        tip="A court rule (Rule 6.27) forbidding reuse of subpoenaed or disclosed documents outside this case without leave."
                       />
                     </label>
                     <div className="check-detail">
