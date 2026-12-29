@@ -57,6 +57,7 @@ export function ChronologyTab({
   const [events, setEvents] = useState<TimelineEvent[]>(loadEvents);
   const [track, setTrack] = useState<'All' | Track>('All');
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [importMsg, setImportMsg] = useState<{ text: string; ok: boolean } | null>(null);
   const [draft, setDraft] = useState<{
     date: string;
@@ -398,15 +399,38 @@ export function ChronologyTab({
                         >
                           <Edit3 size={13} aria-hidden="true" />
                         </button>
-                        <button
-                          type="button"
-                          className="btn btn-icon btn-danger"
-                          aria-label="Remove event"
-                          title="Remove event"
-                          onClick={() => save(events.filter((x) => x.id !== e.id))}
-                        >
-                          <Trash2 size={13} aria-hidden="true" />
-                        </button>
+                        {confirmDeleteId === e.id ? (
+                          <>
+                            <button
+                              type="button"
+                              className="btn btn-danger"
+                              aria-label="Confirm remove event"
+                              onClick={() => {
+                                save(events.filter((x) => x.id !== e.id));
+                                setConfirmDeleteId(null);
+                              }}
+                            >
+                              Confirm
+                            </button>
+                            <button
+                              type="button"
+                              className="btn"
+                              onClick={() => setConfirmDeleteId(null)}
+                            >
+                              Cancel
+                            </button>
+                          </>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn btn-icon btn-danger"
+                            aria-label="Remove event"
+                            title="Remove event"
+                            onClick={() => setConfirmDeleteId(e.id)}
+                          >
+                            <Trash2 size={13} aria-hidden="true" />
+                          </button>
+                        )}
                       </div>
                     </td>
                   </tr>

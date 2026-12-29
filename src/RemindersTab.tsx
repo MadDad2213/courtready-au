@@ -157,6 +157,7 @@ export function RemindersTab({
     linkedExhibitId: '',
     notes: '',
   }));
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const matterLabel = matter.fileNumber || matter.bundleTitle || 'CourtReady Matter';
 
@@ -343,15 +344,38 @@ export function RemindersTab({
                   >
                     <Calendar size={13} /> .ics
                   </button>
-                  <button
-                    type="button"
-                    className="btn btn-icon btn-danger"
-                    aria-label={`Delete reminder ${r.title}`}
-                    title="Delete reminder"
-                    onClick={() => void onDeleteReminder(r.id)}
-                  >
-                    <Trash2 size={13} aria-hidden="true" />
-                  </button>
+                  {confirmDeleteId === r.id ? (
+                    <>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        aria-label={`Confirm delete reminder ${r.title}`}
+                        onClick={() => {
+                          void onDeleteReminder(r.id);
+                          setConfirmDeleteId(null);
+                        }}
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => setConfirmDeleteId(null)}
+                      >
+                        Cancel
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      type="button"
+                      className="btn btn-icon btn-danger"
+                      aria-label={`Delete reminder ${r.title}`}
+                      title="Delete reminder"
+                      onClick={() => setConfirmDeleteId(r.id)}
+                    >
+                      <Trash2 size={13} aria-hidden="true" />
+                    </button>
+                  )}
                 </div>
               </div>
             );
@@ -428,7 +452,7 @@ export function RemindersTab({
             <input
               id="rem-title"
               className="input"
-              placeholder="e.g. File Response & Financial Statement"
+              placeholder="e.g. File Response & Financial Statement…"
               value={draft.title}
               onChange={(e) => setDraft({ ...draft, title: e.target.value })}
             />

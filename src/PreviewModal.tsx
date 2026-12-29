@@ -46,7 +46,7 @@ export function PreviewModal({ title, pdfBytes, onClose }: PreviewModalProps) {
             aria-label="Close preview"
             title="Close (Esc)"
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <div className="modal-body">

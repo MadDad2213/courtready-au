@@ -315,7 +315,7 @@ export function GuidesPage({ slug, notFound = false }: GuidesPageProps) {
                       id="guides-search"
                       type="search"
                       className="site-search-input"
-                      placeholder="Search Rule 5.08, 30MB, Harman, redaction, chronology..."
+                      placeholder={'Search Rule 5.08, 30\u00A0MB, Harman, redaction, chronology…'}
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                     />

@@ -46,6 +46,18 @@ function fmtAud(n: number): string {
   return audFormatter.format(n);
 }
 
+const auDateFormatter = new Intl.DateTimeFormat('en-AU', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
+function formatAUDate(isoDate: string): string {
+  if (!isoDate) return '—';
+  const parsed = new Date(`${isoDate}T00:00:00`);
+  return Number.isNaN(parsed.getTime()) ? isoDate : auDateFormatter.format(parsed);
+}
+
 export function LedgerTab() {
   const [entries, setEntries] = useState<Entry[]>(loadEntries);
   const [draft, setDraft] = useState(() => ({
@@ -55,6 +67,7 @@ export function LedgerTab() {
     amount: '',
   }));
   const [gstRate, setGstRate] = useState(10);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const csvInputRef = useRef<HTMLInputElement | null>(null);
 
   const save = (next: Entry[]) => {
@@ -364,7 +377,7 @@ export function LedgerTab() {
             <tbody>
               {sorted.map((e) => (
                 <tr key={e.id}>
-                  <td className="input-mono tabular-nums">{e.date}</td>
+                  <td className="input-mono tabular-nums">{formatAUDate(e.date)}</td>
                   <td>
                     <span className="badge badge-neutral">{e.kind}</span>
                   </td>
@@ -374,15 +387,38 @@ export function LedgerTab() {
                   </td>
                   <td className="input-mono tabular-nums">{fmtAud(e.amount)}</td>
                   <td>
-                    <button
-                      type="button"
-                      className="btn btn-icon btn-danger"
-                      aria-label={`Remove ${e.description || e.kind}`}
-                      title="Remove entry"
-                      onClick={() => save(entries.filter((x) => x.id !== e.id))}
-                    >
-                      <Trash2 size={13} aria-hidden="true" />
-                    </button>
+                    {confirmDeleteId === e.id ? (
+                      <div className="actions" style={{ gap: 4 }}>
+                        <button
+                          type="button"
+                          className="btn btn-danger"
+                          aria-label={`Confirm remove ${e.description || e.kind}`}
+                          onClick={() => {
+                            save(entries.filter((x) => x.id !== e.id));
+                            setConfirmDeleteId(null);
+                          }}
+                        >
+                          Confirm
+                        </button>
+                        <button
+                          type="button"
+                          className="btn"
+                          onClick={() => setConfirmDeleteId(null)}
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        className="btn btn-icon btn-danger"
+                        aria-label={`Remove ${e.description || e.kind}`}
+                        title="Remove entry"
+                        onClick={() => setConfirmDeleteId(e.id)}
+                      >
+                        <Trash2 size={13} aria-hidden="true" />
+                      </button>
+                    )}
                   </td>
                 </tr>
               ))}

@@ -40,6 +40,18 @@ interface PortalTabProps {
   onSanitizeFilenames: () => Promise<void>;
 }
 
+const portalDateFormatter = new Intl.DateTimeFormat('en-AU', {
+  day: '2-digit',
+  month: '2-digit',
+  year: 'numeric',
+});
+
+function formatUploadedAt(value?: string): string {
+  if (!value) return '';
+  const parsed = new Date(value.includes('T') ? value : `${value}T00:00:00`);
+  return Number.isNaN(parsed.getTime()) ? value : portalDateFormatter.format(parsed);
+}
+
 const PRE_UPLOAD_KEY = 'courtready-comcourts-preupload';
 
 const PRE_UPLOAD_ITEMS: Array<{ id: string; label: string; hint: string }> = [
@@ -420,13 +432,13 @@ export function PortalTab({
               </label>
               <input
                 className="input input-mono"
-                placeholder="Receipt / Filing Ref"
+                placeholder="Receipt / Filing Ref…"
                 aria-label={`Receipt number for ${part.partName}`}
                 value={part.receiptNumber}
                 onChange={(e) => handleReceiptChange(part.partName, e.target.value)}
               />
               <span className="check-detail tabular-nums">
-                {part.uploaded ? `Uploaded ${part.uploadedAt || ''}` : 'Pending upload'}
+                {part.uploaded ? `Uploaded ${formatUploadedAt(part.uploadedAt)}` : 'Pending upload'}
               </span>
             </div>
           ))}

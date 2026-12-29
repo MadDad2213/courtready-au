@@ -186,7 +186,7 @@ export function PrepModeTab({ exhibits, onPreviewExhibit }: PrepModeTabProps) {
                       className="btn"
                       onClick={() => void onPreviewExhibit(ex)}
                     >
-                      <Eye size={13} /> Preview
+                      <Eye size={13} aria-hidden="true" /> Preview
                     </button>
                     <button
                       type="button"

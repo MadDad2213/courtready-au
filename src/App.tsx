@@ -221,6 +221,8 @@ function BrandLogo() {
       <img
         src="/logo.png"
         alt="CourtReady AU"
+        width={28}
+        height={28}
         className="brand-logo-img"
         onError={() => setImgFailed(true)}
       />
@@ -358,6 +360,13 @@ export function App({
   });
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState<string | null>(null);
+  const pinInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (isHidden && pinHash && window.matchMedia?.('(pointer: fine)').matches) {
+      pinInputRef.current?.focus();
+    }
+  }, [isHidden, pinHash]);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [onboardingDismissed, setOnboardingDismissed] = useState<boolean>(() => {
     try {
@@ -3307,6 +3316,7 @@ export function App({
             {pinHash ? (
               <div className="page-stack" style={{ marginTop: 12 }}>
                 <input
+                  ref={pinInputRef}
                   type="password"
                   className="input input-mono"
                   aria-label="Privacy unlock PIN"
@@ -3318,7 +3328,6 @@ export function App({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') void handleUnlockAttempt();
                   }}
-                  autoFocus
                 />
                 {pinError && <div className="text-muted" style={{ color: 'var(--danger)' }}>{pinError}</div>}
                 <button
