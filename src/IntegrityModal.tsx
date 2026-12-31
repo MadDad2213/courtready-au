@@ -7,6 +7,7 @@ import {
   type ExhibitIntegrityMetadata,
 } from './integrity';
 import type { ExhibitItem, MatterConfig } from './types';
+import { DialogQuickExit } from './DialogQuickExit';
 
 interface IntegrityModalProps {
   matter: MatterConfig;
@@ -86,6 +87,7 @@ export function IntegrityModal({
             >
               <Download size={13} /> Export Chain of Custody PDF
             </button>
+            <DialogQuickExit />
             <button type="button" className="btn btn-icon" aria-label="Close" onClick={onClose} title="Close (Esc)">
               <X size={16} aria-hidden="true" />
             </button>

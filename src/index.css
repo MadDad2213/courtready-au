@@ -2326,3 +2326,366 @@ tr.row-drag-over {
 .confirm-dialog-actions .confirm-dialog-danger:hover:not(:disabled) {
   background: #991B1B;
 }
+
+.confirm-dialog-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Exhibit rows and top bar: wide layout */
+.row-order {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.row-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.cell-exclude {
+  text-align: center;
+}
+
+.card-only,
+.topbar-more-btn,
+.dialog-quick-exit {
+  display: none;
+}
+
+.topbar-secondary {
+  display: contents;
+}
+
+@media (min-width: 961px) {
+  .btn.mobile-menu-btn {
+    display: none;
+  }
+}
+
+/* Touch: narrow windows and any touch-first device get 44px targets */
+@media (max-width: 960px), (pointer: coarse) {
+  .btn,
+  .btn-link,
+  .btn-ghost-nav,
+  .chip,
+  .jurisdiction-pill,
+  .input,
+  .select,
+  .nav-item,
+  .theme-toggle-btn,
+  .sidebar-mode-btn,
+  .app-quick-exit-btn,
+  .ready-step-btn,
+  .faq-trigger,
+  .check-label,
+  button.check-row,
+  .selfrep-ext-link,
+  .mobile-bottom-btn {
+    min-height: 44px;
+  }
+
+  .law-external-link,
+  .support-phone,
+  .support-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .btn-icon,
+  .btn-ghost-nav {
+    min-width: 44px;
+    justify-content: center;
+  }
+
+  .chip,
+  .jurisdiction-pill {
+    min-width: 44px;
+  }
+
+  /* 16px or larger stops iOS zooming in when a field is focused */
+  .input,
+  .select {
+    font-size: 1rem;
+  }
+
+  input[type='checkbox'],
+  input[type='radio'] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .exclude-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
+    cursor: pointer;
+  }
+
+  /* Keep the icon small and extend its tap area; above fields, extend upwards only */
+  .helptip-btn {
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .helptip-btn::after {
+    content: '';
+    position: absolute;
+    inset: -14px;
+  }
+
+  .field .helptip-btn::after {
+    inset: -24px -14px -4px;
+  }
+
+  .dialog-quick-exit {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+}
+
+/* Below the sidebar breakpoint, secondary top bar actions move under "More" */
+@media (max-width: 960px) {
+  .topbar-more-btn {
+    display: inline-flex;
+  }
+
+  .topbar-secondary {
+    display: none;
+  }
+
+  .topbar-secondary.open {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: absolute;
+    top: 100%;
+    right: 16px;
+    width: 18rem;
+    padding: 10px;
+    border: 1px solid var(--navy-border);
+    border-radius: 0 0 10px 10px;
+    background: var(--navy);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* Tablet: scroll the exhibit table instead of crushing its fields */
+@media (min-width: 721px) and (max-width: 960px) {
+  .exhibit-table .cell-code .input {
+    min-width: 5rem;
+  }
+
+  .exhibit-table .cell-date .input {
+    min-width: 8rem;
+  }
+
+  .exhibit-table .cell-desc .input {
+    min-width: 12rem;
+  }
+}
+
+/* Phone layout */
+@media (max-width: 720px) {
+  html {
+    scroll-padding-top: 128px;
+  }
+
+  .workspace-topbar {
+    padding: 8px 16px;
+    gap: 8px;
+  }
+
+  .page-heading {
+    font-size: 1rem;
+    line-height: 1.2;
+  }
+
+  .topbar-status,
+  .topbar-part-limit {
+    display: none;
+  }
+
+  .topbar-actions {
+    width: 100%;
+    flex-wrap: nowrap;
+  }
+
+  .topbar-actions > .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+
+  [data-font='large'] .topbar-actions > .btn svg {
+    display: none;
+  }
+
+  .topbar-secondary.open {
+    left: 16px;
+    width: auto;
+  }
+
+  /* First row: Quick Exit and Close. Then the title, then any actions */
+  .modal-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .modal-header .actions {
+    display: contents;
+  }
+
+  .modal-header .dialog-quick-exit {
+    order: -3;
+  }
+
+  .modal-header .btn[aria-label^='Close'] {
+    order: -2;
+    margin-left: auto;
+  }
+
+  .modal-header strong {
+    order: -1;
+    flex-basis: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .modal-backdrop {
+    padding: 8px;
+  }
+
+  /* Keep floating cards clear of the bottom navigation and each other */
+  .workspace-content {
+    padding: 16px 16px 24px;
+  }
+
+  .workspace-footer {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .toast,
+  .smart-helper-card {
+    right: 16px;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .layout-root:has(.toast) .smart-helper-card {
+    bottom: calc(144px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-bottom-nav {
+    padding: 4px 4px calc(4px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .mobile-bottom-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
+    padding: 4px 2px;
+  }
+
+  /* Exhibits as cards */
+  .exhibit-table,
+  .exhibit-table tbody {
+    display: block;
+  }
+
+  .exhibit-table thead,
+  .exhibit-table .drag-handle {
+    display: none;
+  }
+
+  .table-wrap .exhibit-table tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr) auto;
+    gap: 10px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    contain-intrinsic-size: auto 300px;
+  }
+
+  .exhibit-table tr + tr {
+    margin-top: 12px;
+  }
+
+  .exhibit-table td {
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .exhibit-table td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+
+  .exhibit-table .card-only {
+    display: inline;
+  }
+
+  .exhibit-table .cell-order {
+    grid-area: 1 / 1;
+  }
+
+  .exhibit-table .cell-pages {
+    grid-area: 1 / 2 / 2 / 4;
+    align-self: center;
+  }
+
+  .exhibit-table .cell-exclude {
+    grid-area: 1 / 4;
+    font-size: 0.84375rem;
+    font-weight: 600;
+  }
+
+  .exhibit-table .cell-desc {
+    grid-area: 2 / 1 / 3 / -1;
+  }
+
+  .exhibit-table .cell-code {
+    grid-area: 3 / 1 / 4 / 3;
+  }
+
+  .exhibit-table .cell-date {
+    grid-area: 3 / 3 / 4 / -1;
+  }
+
+  .exhibit-table .cell-actions {
+    grid-area: 4 / 1 / 5 / -1;
+  }
+
+  .exhibit-table .file-meta {
+    overflow-wrap: anywhere;
+  }
+
+  .exhibit-table .row-actions {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .exhibit-table .row-actions .btn {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 2px;
+    font-size: 0.75rem;
+  }
+}

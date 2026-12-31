@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react';
+import { DialogQuickExit } from './DialogQuickExit';
 
 interface ConfirmDialogProps {
   title: string;
@@ -20,10 +21,12 @@ export function ConfirmDialog({
   alternative,
 }: ConfirmDialogProps) {
   const ref = useRef<HTMLDialogElement | null>(null);
+  const cancelRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
     const el = ref.current;
     el?.showModal();
+    cancelRef.current?.focus(); // start on the safe choice, not Quick Exit
     return () => el?.close();
   }, []);
 
@@ -38,10 +41,13 @@ export function ConfirmDialog({
         onCancel();
       }}
     >
-      <h2 id="confirm-dialog-title">{title}</h2>
+      <div className="confirm-dialog-head">
+        <h2 id="confirm-dialog-title">{title}</h2>
+        <DialogQuickExit />
+      </div>
       <div id="confirm-dialog-body">{children}</div>
       <div className="confirm-dialog-actions">
-        <button type="button" className="btn" onClick={onCancel}>
+        <button type="button" className="btn" ref={cancelRef} onClick={onCancel}>
           Cancel
         </button>
         {alternative && (

@@ -25,6 +25,7 @@ import {
   Lock,
   LogOut,
   Menu,
+  MoreHorizontal,
   Moon,
   Phone,
   Pin,
@@ -397,6 +398,30 @@ export function App({
     type: 'pdf' | 'zip';
     saveToFolder: boolean;
   } | null>(null);
+  const [topbarMenuOpen, setTopbarMenuOpen] = useState(false);
+  const topbarMenuRef = useRef<HTMLDivElement | null>(null);
+  const topbarMoreRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!topbarMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (topbarMenuRef.current?.contains(target) || topbarMoreRef.current?.contains(target)) return;
+      setTopbarMenuOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setTopbarMenuOpen(false);
+      topbarMoreRef.current?.focus();
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [topbarMenuOpen]);
+
   const [undoState, setUndoState] = useState<UndoState | null>(null);
   const [confirmAction, setConfirmAction] = useState<'delete-matter' | 'clear-all' | null>(null);
   const [previewState, setPreviewState] = useState<{
@@ -1719,6 +1744,7 @@ export function App({
                 type="button"
                 data-spotlight={item.id === 'portal' ? 'portal-nav' : undefined}
                 className={`nav-item ${active ? 'active' : ''}`}
+                aria-current={active ? 'page' : undefined}
                 onClick={() => {
                   setActiveNav(item.id);
                   setMobileNavOpen(false);
@@ -1828,9 +1854,9 @@ export function App({
             </button>
           </div>
 
-          <div className="actions">
+          <div className="actions topbar-actions">
             <span
-              className={`readiness-pill tabular-nums ${
+              className={`readiness-pill topbar-status tabular-nums ${
                 activeExhibits.length === 0 || warningCount > 0
                   ? 'readiness-warn'
                   : 'readiness-ok'
@@ -1849,7 +1875,6 @@ export function App({
                 </>
               )}
             </span>
-            <AuthButton />
             <button
               type="button"
               className="btn"
@@ -1859,29 +1884,48 @@ export function App({
               <EyeOff size={14} /> Quick Hide
             </button>
             <button
+              ref={topbarMoreRef}
               type="button"
-              className="btn"
-              onClick={() => void handlePreviewIndex()}
-              disabled={activeExhibits.length === 0 || isBusy}
+              className="btn topbar-more-btn"
+              aria-expanded={topbarMenuOpen}
+              aria-controls="topbar-secondary"
+              onClick={() => setTopbarMenuOpen((open) => !open)}
             >
-              <Eye size={14} /> Preview Index
+              <MoreHorizontal size={16} aria-hidden="true" /> More
             </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => void handleAddFilesClick()}
-              disabled={isBusy}
+            {/* Inline on wide screens; a dropdown under "More" on phones */}
+            <div
+              ref={topbarMenuRef}
+              id="topbar-secondary"
+              className={`topbar-secondary ${topbarMenuOpen ? 'open' : ''}`}
+              onClick={() => setTopbarMenuOpen(false)}
             >
-              <Plus size={14} /> Add Files
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => void runExport('zip', Boolean(exportFolderHandle))}
-              disabled={activeExhibits.length === 0 || isBusy}
-            >
-              <FileArchive size={14} /> Export ZIP
-            </button>
+              <AuthButton />
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void handlePreviewIndex()}
+                disabled={activeExhibits.length === 0 || isBusy}
+              >
+                <Eye size={14} /> Preview Index
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void handleAddFilesClick()}
+                disabled={isBusy}
+              >
+                <Plus size={14} /> Add Files
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void runExport('zip', Boolean(exportFolderHandle))}
+                disabled={activeExhibits.length === 0 || isBusy}
+              >
+                <FileArchive size={14} /> Export ZIP
+              </button>
+            </div>
             <button
               type="button"
               className="btn btn-primary"
@@ -1890,7 +1934,9 @@ export function App({
               disabled={activeExhibits.length === 0 || isBusy}
             >
               <FileDown size={14} /> Export PDF
-              {matter.maxPartMb > 0 ? ` (<= ${matter.maxPartMb} MB)` : ''}
+              {matter.maxPartMb > 0 && (
+                <span className="topbar-part-limit"> (&lt;= {matter.maxPartMb} MB)</span>
+              )}
             </button>
           </div>
         </header>
@@ -2955,7 +3001,7 @@ export function App({
                   <div className="empty-state">No exhibits match the current filter.</div>
                 ) : (
                   <div className="table-wrap">
-                    <table>
+                    <table className="exhibit-table">
                       <thead>
                         <tr>
                           <th style={{ width: '5.75rem' }}>Order</th>
@@ -2995,8 +3041,8 @@ export function App({
                                 setDragOverIndex(null);
                               }}
                             >
-                              <td>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                              <td className="cell-order">
+                                <div className="row-order">
                                   <span
                                     className="drag-handle"
                                     title={
@@ -3029,7 +3075,7 @@ export function App({
                                   </button>
                                 </div>
                               </td>
-                              <td>
+                              <td className="cell-code" data-label="Code">
                                 <input
                                   className="input input-mono"
                                   aria-label={`Exhibit code for ${item.fileName}`}
@@ -3037,7 +3083,7 @@ export function App({
                                   onChange={(e) => handleEditField(item.id, 'code', e.target.value)}
                                 />
                               </td>
-                              <td>
+                              <td className="cell-date" data-label="Date">
                                 <input
                                   className="input input-mono"
                                   placeholder="YYYY-MM-DD…"
@@ -3046,7 +3092,7 @@ export function App({
                                   onChange={(e) => handleEditField(item.id, 'date', e.target.value)}
                                 />
                               </td>
-                              <td>
+                              <td className="cell-desc" data-label="Description">
                                 <input
                                   className="input"
                                   aria-label={`Description for ${item.fileName}`}
@@ -3084,19 +3130,22 @@ export function App({
                                   )}
                                 </div>
                               </td>
-                              <td className="input-mono tabular-nums" style={{ fontSize: '0.75rem' }}>
+                              <td className="cell-pages input-mono tabular-nums" style={{ fontSize: '0.75rem' }}>
                                 {pageRanges[idx]}
                               </td>
-                              <td style={{ textAlign: 'center' }}>
-                                <input
-                                  type="checkbox"
-                                  aria-label={`Exclude ${item.fileName}`}
-                                  checked={item.excluded}
-                                  onChange={() => handleToggleExclude(item)}
-                                />
+                              <td className="cell-exclude">
+                                <label className="exclude-toggle">
+                                  <input
+                                    type="checkbox"
+                                    aria-label={`Exclude ${item.fileName}`}
+                                    checked={item.excluded}
+                                    onChange={() => handleToggleExclude(item)}
+                                  />
+                                  <span className="card-only">Exclude</span>
+                                </label>
                               </td>
-                              <td>
-                                <div style={{ display: 'flex', gap: '4px' }}>
+                              <td className="cell-actions">
+                                <div className="row-actions">
                                   <button
                                     type="button"
                                     className="btn btn-icon"
@@ -3106,6 +3155,7 @@ export function App({
                                     onClick={() => void handlePreviewExhibit(item)}
                                   >
                                     <Eye size={13} aria-hidden="true" />
+                                    <span className="card-only">Preview</span>
                                   </button>
                                   <button
                                     type="button"
@@ -3116,6 +3166,7 @@ export function App({
                                     onClick={() => setRedactExhibit(item)}
                                   >
                                     <Eraser size={13} aria-hidden="true" />
+                                    <span className="card-only">Redact</span>
                                   </button>
                                   <button
                                     type="button"
@@ -3126,6 +3177,7 @@ export function App({
                                     onClick={() => setIntegrityExhibit(item)}
                                   >
                                     <ShieldCheck size={13} aria-hidden="true" />
+                                    <span className="card-only">Integrity</span>
                                   </button>
                                   <button
                                     type="button"
@@ -3136,6 +3188,7 @@ export function App({
                                     onClick={() => void handleDelete(item.id)}
                                   >
                                     <Trash2 size={13} aria-hidden="true" />
+                                    <span className="card-only">Remove</span>
                                   </button>
                                 </div>
                               </td>
@@ -3342,21 +3395,29 @@ export function App({
 
       <nav className="mobile-bottom-nav" aria-label="Quick mobile navigation">
         {(
-          [
-            ['bundle', 'Bundle', Layers],
-            ['search', 'Search', Search],
-            ['prep', 'Prep', Pin],
-            ['reminders', 'Reminders', Bell],
-            ['portal', 'Portal', Send],
-          ] as Array<[NavTab, string, typeof Layers]>
+          (uiMode === 'simple'
+            ? [
+                ['bundle', 'Bundle', Layers],
+                ['law', 'Law', BookOpen],
+                ['portal', 'Portal', Send],
+                ['about', 'About', Heart],
+              ]
+            : [
+                ['bundle', 'Bundle', Layers],
+                ['search', 'Search', Search],
+                ['prep', 'Prep', Pin],
+                ['reminders', 'Reminders', Bell],
+                ['portal', 'Portal', Send],
+              ]) as Array<[NavTab, string, typeof Layers]>
         ).map(([id, label, Icon]) => (
           <button
             key={id}
             type="button"
             className={`mobile-bottom-btn ${activeNav === id ? 'active' : ''}`}
+            aria-current={activeNav === id ? 'page' : undefined}
             onClick={() => setActiveNav(id)}
           >
-            <Icon size={17} />
+            <Icon size={17} aria-hidden="true" />
             <span>{label}</span>
           </button>
         ))}

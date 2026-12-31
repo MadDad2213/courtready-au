@@ -5,6 +5,7 @@ import { PDFDocument } from 'pdf-lib';
 import { Download, Eraser, PlusCircle, ScanSearch, Undo2, X } from 'lucide-react';
 import { detectPiiInText, summarizePiiMatches } from './piiDetector';
 import type { ExhibitItem } from './types';
+import { DialogQuickExit } from './DialogQuickExit';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -471,6 +472,7 @@ export function RedactionModal({
             >
               <Download size={13} aria-hidden="true" /> {exporting ? 'Flattening…' : 'Export Flattened PDF'}
             </button>
+            <DialogQuickExit />
             <button type="button" className="btn btn-icon" aria-label="Close" onClick={onClose} title="Close (Esc)">
               <X size={16} aria-hidden="true" />
             </button>

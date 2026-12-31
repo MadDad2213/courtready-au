@@ -37,7 +37,7 @@ export function createDoubleEscDetector(windowMs = DOUBLE_ESC_MS) {
 export function escWillDismissSomething(target: EventTarget | null): boolean {
   if (
     document.querySelector(
-      '[role="dialog"]:not(.privacy-cover), dialog[open], .helptip-popover',
+      '[role="dialog"]:not(.privacy-cover), dialog[open], .helptip-popover, .topbar-secondary.open',
     )
   ) {
     return true;

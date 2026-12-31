@@ -77,6 +77,7 @@ Defined in `src/index.css` (`:root` / `[data-theme='light']` and `[data-theme='d
 - **App shell:** Sticky left sidebar (`264px`) collapsing to drawer at `<= 960px`; sticky topbar; centered `.workspace-content` (`max-width: 1240px`, `padding: 24px 22px 48px`).
 - **Public site shell:** Centered `.site-container` (`max-width: 1080px`, `padding: 0 24px`, `16px` at `<= 680px`); sections `48px` vertical padding.
 - **Mobile bottom nav:** Shown at `<= 720px` with `env(safe-area-inset-bottom, 0px)` padding and `overflow-x: hidden`.
+- **Phone layout (`<= 720px`):** Two-row topbar (secondary actions sit under `More` from `<= 960px`); exhibit table rows become labelled cards; toasts and hints sit above the bottom nav.
 - **Breakpoints:** `1020px` (4 -> 2 col matter grid), `960px` (sidebar drawer), `900px` (law/tool grids -> 1/2 col), `820px` (site grids -> 1 col), `720px` (mobile bottom nav), `680px` (stacked site header).
 - **Border radius:** `4px` badges, `6px` buttons/inputs/rows, `8px` banners/public buttons/notes, `10px` panels/cards, `12px` modals, `999px` pills/chips.
 - **Shadow (`--shadow-sm`):**
@@ -86,10 +87,12 @@ Defined in `src/index.css` (`:root` / `[data-theme='light']` and `[data-theme='d
 ## 5. Components & Interaction Rules
 
 - **Buttons:** `.btn` (`btn-primary`, `btn-danger`, `btn-icon`, `btn-pinned`) in `/app`; `.site-btn` (`min-height: 44px`) on public pages. `touch-action: manipulation` on interactive controls.
+- **Touch targets:** At `<= 960px` or `pointer: coarse`, `/app` controls are at least 44px (links inside sentences exempt) and fields use at least 16px text. Wider mouse layouts stay compact.
 - **Panels & Cards:** `.panel` (app) and `.site-card` (public) with `1px solid var(--border)` and `--shadow-sm`.
 - **Badges:** `.badge` (`ok`, `danger`, `warn`, `accent`, `neutral`) using paired soft background and semantic foreground.
 - **Forms:** `.input` and `.select` with `--surface-alt` background and explicit foreground color for Windows dark mode. Every control has a `<label>` or `aria-label`.
 - **Modals & Drawers:** `.modal-backdrop` / `.modal-card` with `overscroll-behavior: contain`; close icon buttons carry `aria-label="Close"`.
+- **Quick Exit in dialogs:** Any dialog that covers the page includes `<DialogQuickExit />` in its header (shown on touch and narrow layouts). Confirmations start focus on Cancel.
 - **Icon-only buttons:** Must carry explicit `aria-label` and `aria-hidden="true"` on child Lucide icons.
 - **Focus States:**
   - App: `outline: 2px solid var(--accent-text); outline-offset: 1px` on `:focus-visible` (inputs, selects, buttons, `.helptip-btn`).
