@@ -749,8 +749,9 @@ export function App({
     await resequenceExhibits(renumbered);
   };
 
-  const ingestFileArray = async (files: File[]) => {
-    if (files.length === 0) return;
+  /** Returns how many files were added. Failures are shown in the error banner. */
+  const ingestFileArray = async (files: File[]): Promise<number> => {
+    if (files.length === 0) return 0;
     setErrorMsg(null);
     setWarnMsg(null);
 
@@ -807,10 +808,11 @@ export function App({
     }
     if (warnings.length > 0) setWarnMsg(warnings.join(' '));
     if (errors.length > 0) {
-      const joined = errors.join(' ');
+      const joined = [...new Set(errors)].join(' ');
       setErrorMsg(joined);
       recordValidationError(joined);
     }
+    return added.length;
   };
 
   const handleFiles = async (fileList: FileList | null) => {
@@ -1055,11 +1057,16 @@ export function App({
   };
 
   const handleExportChainOfCustody = async () => {
-    const bytes = await exportChainOfCustodyPdf(matter, exhibits);
-    downloadBlob(
-      new Blob([bytes.slice().buffer], { type: 'application/pdf' }),
-      'chain-of-custody-certificate.pdf',
-    );
+    setErrorMsg(null);
+    try {
+      const bytes = await exportChainOfCustodyPdf(matter, exhibits);
+      downloadBlob(
+        new Blob([bytes.slice().buffer], { type: 'application/pdf' }),
+        'chain-of-custody-certificate.pdf',
+      );
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to export the Chain of Custody PDF.');
+    }
   };
 
   const handleToggleExclude = (item: ExhibitItem) => {
@@ -1246,8 +1253,9 @@ export function App({
           ],
         ),
       ]);
-      await ingestFileArray(sampleFiles);
-      setSampleFlag(true);
+      const addedCount = await ingestFileArray(sampleFiles);
+      // Otherwise real exhibits added later would be labelled, and cleared, as examples
+      if (addedCount > 0) setSampleFlag(true);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to create example bundle.');
     }
@@ -3401,7 +3409,9 @@ export function App({
           key={redactExhibit.id}
           exhibit={redactExhibit}
           onClose={() => setRedactExhibit(null)}
-          onSaveRedactedToBundle={(file) => ingestFileArray([file])}
+          onSaveRedactedToBundle={async (file) => {
+            await ingestFileArray([file]);
+          }}
         />
       )}
 

@@ -25,6 +25,7 @@ export function IntegrityModal({
   onToggleHarman,
 }: IntegrityModalProps) {
   const [meta, setMeta] = useState<ExhibitIntegrityMetadata | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!exhibit) return;
@@ -49,7 +50,14 @@ export function IntegrityModal({
   if (!exhibit) return null;
 
   const handleExportCertificate = async () => {
-    const bytes = await exportChainOfCustodyPdf(matter, exhibits);
+    setExportError(null);
+    let bytes: Uint8Array;
+    try {
+      bytes = await exportChainOfCustodyPdf(matter, exhibits);
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : 'Failed to export the certificate.');
+      return;
+    }
     const blob = new Blob([bytes.slice().buffer], { type: 'application/pdf' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -95,6 +103,11 @@ export function IntegrityModal({
         </header>
 
         <div className="modal-body" style={{ padding: 16, overflowY: 'auto' }}>
+          {exportError && (
+            <div className="banner banner-error" role="alert" style={{ marginBottom: 12 }}>
+              {exportError}
+            </div>
+          )}
           {!meta ? (
             <div className="empty-state">Inspecting metadata…</div>
           ) : (

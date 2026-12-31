@@ -3,19 +3,30 @@
  * preloadHeavyModules() then fetches them in the background, so they are ready before
  * they are needed and stay available if the site updates or the connection drops.
  */
-export const loadPdfLib = () => import('pdf-lib');
+export const TOOL_LOAD_ERROR =
+  'This tool could not be downloaded. Check your connection and try again. If it still fails, reload the page.';
 
-export const loadPdfBuilder = () => import('./pdfBuilder');
+/** Replaces the browser's technical import error with one people can act on. */
+async function orLoadError<T>(load: Promise<T>): Promise<T> {
+  try {
+    return await load;
+  } catch {
+    throw new Error(TOOL_LOAD_ERROR);
+  }
+}
+
+export const loadPdfLib = () => orLoadError(import('pdf-lib'));
+
+export const loadPdfBuilder = () => orLoadError(import('./pdfBuilder'));
 
 export async function loadJsZip() {
-  return (await import('jszip')).default;
+  return (await orLoadError(import('jszip'))).default;
 }
 
 export async function loadPdfjs() {
-  const [pdfjsLib, worker] = await Promise.all([
-    import('pdfjs-dist'),
-    import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
-  ]);
+  const [pdfjsLib, worker] = await orLoadError(
+    Promise.all([import('pdfjs-dist'), import('pdfjs-dist/build/pdf.worker.min.mjs?url')]),
+  );
   pdfjsLib.GlobalWorkerOptions.workerSrc = worker.default;
   return pdfjsLib;
 }

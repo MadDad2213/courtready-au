@@ -62,7 +62,7 @@ function getRouteMeta(route: RouteMatch): { title: string; description: string }
     return {
       title: 'Privacy Policy | CourtReady AU',
       description:
-        'How CourtReady AU handles your information: your documents and case details stay on your device, with no uploads, accounts, analytics or tracking.',
+        'How CourtReady AU handles your information: your documents and case details stay on your device, with no account required and no uploads, analytics or tracking.',
     };
   }
   return { title: DEFAULT_TITLE, description: DEFAULT_DESC };

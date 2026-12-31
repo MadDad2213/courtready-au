@@ -74,6 +74,7 @@ export function TroubleshootTab({
 }: TroubleshootTabProps) {
   const [checks, setChecks] = useState<DiagCheck[]>([]);
   const [running, setRunning] = useState(false);
+  const [checkError, setCheckError] = useState<string | null>(null);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   const computeDiagnostics = useCallback(async (): Promise<DiagCheck[]> => {
@@ -220,16 +221,31 @@ export function TroubleshootTab({
 
   const runDiagnostics = useCallback(async () => {
     setRunning(true);
-    const out = await computeDiagnostics();
-    setChecks(out);
-    setRunning(false);
+    try {
+      setChecks(await computeDiagnostics());
+      setCheckError(null);
+    } catch (err) {
+      setChecks([]);
+      setCheckError(err instanceof Error ? err.message : 'The checks could not run.');
+    } finally {
+      setRunning(false);
+    }
   }, [computeDiagnostics]);
 
   useEffect(() => {
     let active = true;
-    computeDiagnostics().then((out) => {
-      if (active) setChecks(out);
-    });
+    computeDiagnostics().then(
+      (out) => {
+        if (!active) return;
+        setChecks(out);
+        setCheckError(null);
+      },
+      (err: unknown) => {
+        if (!active) return;
+        setChecks([]);
+        setCheckError(err instanceof Error ? err.message : 'The checks could not run.');
+      },
+    );
     return () => {
       active = false;
     };
@@ -293,6 +309,11 @@ export function TroubleshootTab({
         </header>
 
         <div className="check-list">
+          {checkError && (
+            <div className="banner banner-error" role="alert">
+              Checks not run. {checkError}
+            </div>
+          )}
           {checks.map((c) => (
             <div key={c.id} className="check-row">
               <div className="check-row-main">

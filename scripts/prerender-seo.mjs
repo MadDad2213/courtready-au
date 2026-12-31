@@ -83,7 +83,7 @@ const ROUTES = [
     title: 'Privacy Policy | CourtReady AU',
     headline: 'Privacy Policy',
     description:
-      'How CourtReady AU handles your information: your documents and case details stay on your device, with no uploads, accounts, analytics or tracking.',
+      'How CourtReady AU handles your information: your documents and case details stay on your device, with no account required and no uploads, analytics or tracking.',
     schemaType: 'WebPage',
     priority: '0.5',
   },

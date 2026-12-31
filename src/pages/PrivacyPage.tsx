@@ -1,3 +1,4 @@
+import { auth0ClientId, isAuth0Configured } from '../auth/auth0Config';
 import { SiteFooter } from '../site/SiteFooter';
 import { SiteHeader } from '../site/SiteHeader';
 import { SiteLink } from '../site/SiteLink';
@@ -10,7 +11,9 @@ const SECTIONS: { id: string; heading: string; paragraphs: string[] }[] = [
     heading: 'Your files stay on your device',
     paragraphs: [
       'The PDFs, images, case details, notes, timelines, reminders and costs you add to CourtReady AU are stored only in your browser, on the device you are using. They are not uploaded, and we cannot see them.',
-      'There is no account to create. We do not use analytics, advertising or tracking, and we do not set cookies.',
+      isAuth0Configured
+        ? `You do not need an account. If you choose to sign in, Auth0 handles your sign-in details and sets sign-in cookies in your browser, such as auth0.${auth0ClientId}.is.authenticated. We set no other cookies, and we do not use analytics, advertising or tracking.`
+        : 'You do not need an account. We do not use analytics, advertising or tracking, and we do not set cookies.',
     ],
   },
   {

@@ -141,7 +141,7 @@ export function ChronologyTab({
     window.setTimeout(() => setImportMsg(null), 5000);
   };
 
-  const exportPdf = async () => {
+  const buildPdf = async (): Promise<Uint8Array> => {
     const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
     const pdf = await PDFDocument.create();
     const font = await pdf.embedFont(StandardFonts.Helvetica);
@@ -197,7 +197,21 @@ export function ChronologyTab({
       });
     }
 
-    const bytes = await pdf.save();
+    return pdf.save();
+  };
+
+  const exportPdf = async () => {
+    setImportMsg(null);
+    let bytes: Uint8Array;
+    try {
+      bytes = await buildPdf();
+    } catch (err) {
+      setImportMsg({
+        text: err instanceof Error ? err.message : 'Failed to export the PDF.',
+        ok: false,
+      });
+      return;
+    }
     const blob = new Blob([bytes.slice().buffer], { type: 'application/pdf' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -235,6 +249,7 @@ export function ChronologyTab({
         {importMsg && (
           <div
             className={`banner ${importMsg.ok ? 'banner-ok' : 'banner-warn'}`}
+            role="status"
             style={{ marginBottom: 8 }}
           >
             {importMsg.text}
