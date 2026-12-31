@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'rea
 import * as pdfjsLib from 'pdfjs-dist';
 import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import { PDFDocument } from 'pdf-lib';
-import { Download, Eraser, PlusCircle, ScanSearch, Undo2, X } from 'lucide-react';
+import { Download, Eraser, Move, PlusCircle, ScanSearch, Undo2, X } from 'lucide-react';
 import { detectPiiInText, summarizePiiMatches } from './piiDetector';
 import type { ExhibitItem } from './types';
 import { DialogQuickExit } from './DialogQuickExit';
@@ -35,6 +35,7 @@ export function RedactionModal({
   const previewRectRef = useRef<Rect | null>(null);
 
   const [pageNo, setPageNo] = useState(1);
+  const [moveMode, setMoveMode] = useState(false);
   const [totalPages, setTotalPages] = useState(1);
   const [rectsByPage, setRectsByPage] = useState<Record<number, Rect[]>>({});
   const [renderedPageKey, setRenderedPageKey] = useState('');
@@ -169,13 +170,14 @@ export function RedactionModal({
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (moveMode || !e.isPrimary) return;
     e.currentTarget.setPointerCapture(e.pointerId);
     dragStartRef.current = getCanvasPoint(e);
     previewRectRef.current = null;
   };
 
   const handlePointerMove = (e: PointerEvent<HTMLCanvasElement>) => {
-    if (!dragStartRef.current) return;
+    if (!dragStartRef.current || !e.isPrimary) return;
     const cur = getCanvasPoint(e);
     const rect: Rect = {
       x: Math.min(cur.x, dragStartRef.current.x),
@@ -199,6 +201,13 @@ export function RedactionModal({
       ...prev,
       [pageNo]: [...(prev[pageNo] ?? []), rect],
     }));
+  };
+
+  // The browser took over the gesture (such as a pinch zoom), so drop the unfinished box
+  const handlePointerCancel = () => {
+    dragStartRef.current = null;
+    previewRectRef.current = null;
+    redrawCanvas(pageNo);
   };
 
   const undoLastRect = () => {
@@ -438,40 +447,38 @@ export function RedactionModal({
             </strong>
           </div>
           <div className="actions">
-            <button
-              type="button"
-              className="btn"
-              onClick={undoLastRect}
-              disabled={currentRects.length === 0 || exporting}
-            >
-              <Undo2 size={13} /> Undo Box
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={clearPageRects}
-              disabled={currentRects.length === 0 || exporting}
-            >
-              <Eraser size={13} /> Clear Page
-            </button>
-            {onSaveRedactedToBundle && (
+            <div className="redact-export">
+              {onSaveRedactedToBundle && (
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => void handleAddRedactedToBundle()}
+                  disabled={exporting || totalBoxes === 0}
+                >
+                  <PlusCircle size={13} aria-hidden="true" />
+                  <span>
+                    Add Redacted Copy<span className="redact-wide-only"> to Bundle</span>
+                  </span>
+                </button>
+              )}
               <button
                 type="button"
-                className="btn"
-                onClick={() => void handleAddRedactedToBundle()}
-                disabled={exporting || totalBoxes === 0}
+                className="btn btn-primary"
+                onClick={() => void handleExportDownload()}
+                disabled={exporting}
               >
-                <PlusCircle size={13} /> Add Redacted Copy to Bundle
+                <Download size={13} aria-hidden="true" />
+                <span>
+                  {exporting ? (
+                    'Flattening…'
+                  ) : (
+                    <>
+                      Export <span className="redact-wide-only">Flattened </span>PDF
+                    </>
+                  )}
+                </span>
               </button>
-            )}
-            <button
-              type="button"
-              className="btn btn-primary"
-              onClick={() => void handleExportDownload()}
-              disabled={exporting}
-            >
-              <Download size={13} aria-hidden="true" /> {exporting ? 'Flattening…' : 'Export Flattened PDF'}
-            </button>
+            </div>
             <DialogQuickExit />
             <button type="button" className="btn btn-icon" aria-label="Close" onClick={onClose} title="Close (Esc)">
               <X size={16} aria-hidden="true" />
@@ -481,8 +488,12 @@ export function RedactionModal({
 
         <div className="redact-toolbar">
           <span className="text-muted" style={{ fontSize: '0.78125rem' }}>
-            Drag rectangles over sensitive text. Export rasterizes every page at ~150–200 DPI so
-            underlying text cannot be selected or copied. Original exhibit stays untouched.
+            Drag rectangles over sensitive text.{' '}
+            <span className="redact-wide-only">
+              Export rasterizes every page at ~150–200 DPI so underlying text cannot be selected or
+              copied.{' '}
+            </span>
+            Original exhibit stays untouched.
           </span>
           <div className="actions">
             {exhibit.kind === 'pdf' && (
@@ -526,6 +537,30 @@ export function RedactionModal({
             >
               Next
             </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={undoLastRect}
+              disabled={currentRects.length === 0 || exporting}
+            >
+              <Undo2 size={13} aria-hidden="true" /> Undo Box
+            </button>
+            <button
+              type="button"
+              className="btn"
+              onClick={clearPageRects}
+              disabled={currentRects.length === 0 || exporting}
+            >
+              <Eraser size={13} aria-hidden="true" /> Clear Page
+            </button>
+            <button
+              type="button"
+              className="btn redact-move-btn"
+              aria-pressed={moveMode}
+              onClick={() => setMoveMode((on) => !on)}
+            >
+              <Move size={13} aria-hidden="true" /> Move Page
+            </button>
           </div>
         </div>
 
@@ -545,11 +580,12 @@ export function RedactionModal({
           {loadingPage && <div className="empty-state">Rendering page locally…</div>}
           <canvas
             ref={canvasRef}
-            className="redact-canvas"
+            className={`redact-canvas ${moveMode ? 'is-moving' : ''}`}
             style={{ display: loadingPage ? 'none' : 'block' }}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
             onPointerUp={handlePointerUp}
+            onPointerCancel={handlePointerCancel}
           />
         </div>
       </section>

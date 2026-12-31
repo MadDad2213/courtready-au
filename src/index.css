@@ -1612,6 +1612,7 @@ tr.row-drag-over {
   max-width: 100%;
   height: auto;
   cursor: crosshair;
+  touch-action: pinch-zoom; /* one finger draws a box; two fingers zoom */
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
   background: #ffffff;
 }
@@ -2687,5 +2688,146 @@ tr.row-drag-over {
     gap: 3px;
     padding: 6px 2px;
     font-size: 0.75rem;
+  }
+}
+
+/* Redaction editor */
+.redact-canvas.is-moving {
+  cursor: default;
+  touch-action: auto;
+}
+
+.redact-export {
+  display: contents;
+}
+
+.redact-move-btn {
+  display: none;
+}
+
+.redact-move-btn[aria-pressed='true'] {
+  border-color: var(--accent-fill);
+  background: var(--accent-fill);
+  color: #ffffff;
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  .redact-move-btn {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 720px) {
+  .redact-modal {
+    height: calc(100dvh - 16px);
+  }
+
+  .redact-wide-only {
+    display: none;
+  }
+
+  .redact-modal .modal-header {
+    padding: 8px 10px;
+    gap: 4px 8px;
+  }
+
+  .redact-modal .modal-header > div:first-child {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .redact-modal .modal-header strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .redact-toolbar {
+    gap: 6px;
+    padding: 6px 10px;
+  }
+
+  .redact-toolbar .actions {
+    gap: 6px;
+  }
+
+  .redact-toolbar .btn {
+    padding: 6px 9px;
+  }
+
+  .redact-canvas-wrap {
+    padding: 8px;
+  }
+}
+
+/* Tall phones: the two finishing actions sit in a bar along the bottom */
+@media (max-width: 720px) and (min-height: 561px) {
+  .redact-modal {
+    position: relative;
+    padding-bottom: 60px;
+  }
+
+  .redact-export {
+    display: flex;
+    gap: 8px;
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    padding: 8px 10px;
+    background: var(--navy);
+  }
+
+  .redact-export .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+    padding: 6px 8px;
+    white-space: nowrap;
+  }
+
+  [data-font='large'] .redact-export .btn svg,
+  [data-font='large'] .redact-toolbar .btn svg {
+    display: none;
+  }
+}
+
+/* Short screens, such as a phone on its side: scroll the whole editor */
+@media (max-height: 560px) {
+  .redact-modal {
+    height: calc(100dvh - 16px);
+    overflow-y: auto;
+  }
+
+  .redact-wide-only {
+    display: none;
+  }
+
+  /* Keep Quick Exit and Close in reach while the editor scrolls */
+  .redact-modal .modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    flex-shrink: 0;
+    padding: 6px 10px;
+  }
+
+  .redact-modal .modal-header > div:first-child {
+    min-width: 0;
+  }
+
+  .redact-modal .modal-header strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .redact-modal .modal-header .actions {
+    flex-shrink: 0;
+  }
+
+  .redact-canvas-wrap {
+    flex: none;
   }
 }
