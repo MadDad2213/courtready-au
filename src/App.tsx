@@ -90,6 +90,7 @@ import {
   saveRemindersBulk,
   updateExhibit,
 } from './db';
+import { EXAMPLE_FILES, isExampleExhibit, splitExampleExhibits } from './exampleBundle';
 import {
   checkDirectoryPermission,
   isFileSystemAccessSupported,
@@ -150,7 +151,6 @@ const FONT_STORAGE_KEY = 'courtready-font-size';
 const PIN_HASH_KEY = 'courtready-pin-hash';
 const ONBOARDING_KEY = 'courtready-onboarding-dismissed';
 const UI_MODE_KEY = 'courtready-ui-mode';
-const SAMPLE_MODE_KEY = 'courtready-sample-mode';
 const MORE_OPTIONS_KEY = 'courtready-more-options';
 
 type UiMode = 'simple' | 'all';
@@ -280,13 +280,6 @@ export function App({
     }
   });
   const autoSampleTriggered = useRef(false);
-  const [isSampleMode, setIsSampleMode] = useState<boolean>(() => {
-    try {
-      return localStorage.getItem(SAMPLE_MODE_KEY) === '1';
-    } catch {
-      return false;
-    }
-  });
   const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(() => {
     try {
       return localStorage.getItem(MORE_OPTIONS_KEY) === '1';
@@ -304,15 +297,6 @@ export function App({
     setMoreOptionsOpen(next);
     try {
       localStorage.setItem(MORE_OPTIONS_KEY, next ? '1' : '0');
-    } catch {
-      // ignore
-    }
-  };
-
-  const setSampleFlag = (val: boolean) => {
-    setIsSampleMode(val);
-    try {
-      localStorage.setItem(SAMPLE_MODE_KEY, val ? '1' : '0');
     } catch {
       // ignore
     }
@@ -1215,7 +1199,6 @@ export function App({
     if (exhibits.length === 0) return;
     setUndoState({ label: 'Cleared all exhibits', previous: exhibits });
     setExhibits([]);
-    setSampleFlag(false);
     await clearMatterExhibits(matter.id);
   };
 
@@ -1224,7 +1207,7 @@ export function App({
     setErrorMsg(null);
     try {
       const sampleFiles = await Promise.all([
-        createSamplePdfFile('Sample_Email_School_Pickup.pdf', 'Sample Email — School Pickup', [
+        createSamplePdfFile(EXAMPLE_FILES.email, 'Sample Email — School Pickup', [
           'Date: 12 August 2026',
           'From: Parent A (fictional@example.invalid)',
           'To: Parent B (fictional2@example.invalid)',
@@ -1233,7 +1216,7 @@ export function App({
           'Hi, confirming I will collect Sam from Northside Primary at 3:15 PM',
           'this Friday as agreed in our parenting schedule.',
         ]),
-        createSamplePdfFile('Sample_Receipt_Childcare_Fees.pdf', 'Sample Receipt — Childcare Gap Fee', [
+        createSamplePdfFile(EXAMPLE_FILES.receipt, 'Sample Receipt — Childcare Gap Fee', [
           'Date: 3 September 2026',
           'Provider: Harbourside Early Learning (Sample Only)',
           'Receipt No: INV-00412',
@@ -1242,7 +1225,7 @@ export function App({
           'Description: Fortnightly out-of-pocket gap fee for care.',
         ]),
         createSamplePdfFile(
-          'Sample_Letter_Mediation_Confirm.pdf',
+          EXAMPLE_FILES.letter,
           'Sample Letter — Mediation Booking',
           [
             'Date: 15 October 2026',
@@ -1253,19 +1236,22 @@ export function App({
           ],
         ),
       ]);
-      const addedCount = await ingestFileArray(sampleFiles);
-      // Otherwise real exhibits added later would be labelled, and cleared, as examples
-      if (addedCount > 0) setSampleFlag(true);
+      await ingestFileArray(sampleFiles);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to create example bundle.');
     }
   };
 
   const handleClearSampleBundle = async () => {
-    setExhibits([]);
-    setSampleFlag(false);
-    setUndoState(null);
-    await clearMatterExhibits(matter.id);
+    const { examples, kept } = splitExampleExhibits(exhibits);
+    if (examples.length === 0) return;
+    setUndoState({ label: 'Cleared the example files', previous: exhibits });
+    setFilterTab('all'); // the filtered list could now be empty
+    setExhibits(kept);
+    for (const ex of examples) {
+      await removeExhibit(ex.id);
+    }
+    await resequenceExhibits(kept);
   };
 
   useEffect(() => {
@@ -2701,11 +2687,12 @@ export function App({
                   </div>
                 )}
 
-                {isSampleMode && exhibits.length > 0 && (
+                {exhibits.some(isExampleExhibit) && (
                   <div className="banner banner-warn" role="status" style={{ marginBottom: 10 }}>
                     <span>
-                      <strong>Example Bundle Active:</strong> These are fictional sample files for
-                      testing. Clear them before adding real court documents.
+                      <strong>Example Bundle Active:</strong> The files named
+                      &ldquo;Sample_&rdquo; are fictional. Clear them before you export a real
+                      bundle. Your own files will be kept.
                     </span>
                     <button
                       type="button"
