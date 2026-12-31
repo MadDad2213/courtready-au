@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { HelpTip } from './HelpTip';
+import { formatAuTimestamp } from './auDate';
 import { isFileSystemAccessSupported } from './fileSystem';
 import {
   buildExpectedPortalParts,
@@ -38,18 +39,6 @@ interface PortalTabProps {
   onUpdatePortalParts: (parts: PortalPartRecord[]) => void;
   onSplit30Mb: () => void;
   onSanitizeFilenames: () => Promise<void>;
-}
-
-const portalDateFormatter = new Intl.DateTimeFormat('en-AU', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-});
-
-function formatUploadedAt(value?: string): string {
-  if (!value) return '';
-  const parsed = new Date(value.includes('T') ? value : `${value}T00:00:00`);
-  return Number.isNaN(parsed.getTime()) ? value : portalDateFormatter.format(parsed);
 }
 
 const PRE_UPLOAD_KEY = 'courtready-comcourts-preupload';
@@ -438,7 +427,7 @@ export function PortalTab({
                 onChange={(e) => handleReceiptChange(part.partName, e.target.value)}
               />
               <span className="check-detail tabular-nums">
-                {part.uploaded ? `Uploaded ${formatUploadedAt(part.uploadedAt)}` : 'Pending upload'}
+                {part.uploaded ? `Uploaded ${formatAuTimestamp(part.uploadedAt)}` : 'Pending upload'}
               </span>
             </div>
           ))}

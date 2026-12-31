@@ -2471,11 +2471,21 @@ tr.row-drag-over {
     top: 100%;
     right: 16px;
     width: 18rem;
+    /* 100% is the top bar's height; 68px clears the bottom navigation */
+    max-height: calc(100dvh - 100% - 68px - env(safe-area-inset-bottom, 0px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 10px;
     border: 1px solid var(--navy-border);
     border-radius: 0 0 10px 10px;
     background: var(--navy);
     box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+  }
+}
+
+@media (max-width: 960px) {
+  .topbar-secondary.open > .btn {
+    flex-shrink: 0;
   }
 }
 
@@ -2699,6 +2709,18 @@ tr.row-drag-over {
 
 .redact-export {
   display: contents;
+}
+
+.redact-terms {
+  width: 170px;
+}
+
+/* Compact with a mouse; touch and narrow layouts keep the 16px field size */
+@media (min-width: 961px) and (pointer: fine) {
+  .redact-terms {
+    padding: 5px 8px;
+    font-size: 0.78125rem;
+  }
 }
 
 .redact-move-btn {

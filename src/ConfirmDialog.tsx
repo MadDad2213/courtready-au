@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 import { DialogQuickExit } from './DialogQuickExit';
 
 interface ConfirmDialogProps {
@@ -23,7 +23,8 @@ export function ConfirmDialog({
   const ref = useRef<HTMLDialogElement | null>(null);
   const cancelRef = useRef<HTMLButtonElement | null>(null);
 
-  useEffect(() => {
+  // Layout effect: close() must run before React removes the dialog, or focus is not returned
+  useLayoutEffect(() => {
     const el = ref.current;
     el?.showModal();
     cancelRef.current?.focus(); // start on the safe choice, not Quick Exit

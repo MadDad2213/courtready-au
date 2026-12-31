@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { AlertTriangle, Download, Plus, Trash2, Upload } from 'lucide-react';
+import { formatAuDate } from './auDate';
 
 type Kind =
   | 'Trust Deposit'
@@ -46,16 +47,8 @@ function fmtAud(n: number): string {
   return audFormatter.format(n);
 }
 
-const auDateFormatter = new Intl.DateTimeFormat('en-AU', {
-  day: '2-digit',
-  month: '2-digit',
-  year: 'numeric',
-});
-
 function formatAUDate(isoDate: string): string {
-  if (!isoDate) return '—';
-  const parsed = new Date(`${isoDate}T00:00:00`);
-  return Number.isNaN(parsed.getTime()) ? isoDate : auDateFormatter.format(parsed);
+  return isoDate ? formatAuDate(isoDate) : '—';
 }
 
 export function LedgerTab() {

@@ -499,8 +499,7 @@ export function RedactionModal({
             {exhibit.kind === 'pdf' && (
               <>
                 <input
-                  className="input"
-                  style={{ width: 170, fontSize: '0.78125rem', padding: '5px 8px' }}
+                  className="input redact-terms"
                   aria-label="Extra names or terms to redact, comma-separated"
                   placeholder="Extra names (a, b)…"
                   value={customTerms}

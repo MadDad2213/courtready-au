@@ -70,6 +70,7 @@ import { createDoubleEscDetector, escWillDismissSomething, quickExit } from './s
 import { SmartHelper } from './SmartHelper';
 import { TroubleshootTab } from './TroubleshootTab';
 import { useConfusionTriggers } from './useConfusionTriggers';
+import { mergeUndoSnapshot } from './undoRestore';
 import {
   addExhibits,
   buildMatterBackupJson,
@@ -1149,7 +1150,9 @@ export function App({
 
   const handleUndo = async () => {
     if (!undoState) return;
-    const restored = undoState.previous;
+    const restored = mergeUndoSnapshot(undoState.previous, exhibits, (n) =>
+      formatExhibitCode(matter.exhibitPrefix, n, matter.numberingStyle),
+    );
     setUndoState(null);
     await clearMatterExhibits(matter.id);
     await addExhibits(restored);
@@ -1452,6 +1455,7 @@ export function App({
       const localSections = restoreBackupLocalData(restored.localData);
       setMatters((prev) => [restoredMatter, ...prev]);
       setMatter(restoredMatter);
+      setUndoState(null);
       setExhibits(restoredExhibits);
       setReminders(restoredReminders);
       setArchiveMode(null);
@@ -1898,7 +1902,10 @@ export function App({
               ref={topbarMenuRef}
               id="topbar-secondary"
               className={`topbar-secondary ${topbarMenuOpen ? 'open' : ''}`}
-              onClick={() => setTopbarMenuOpen(false)}
+              onClick={() => {
+                setTopbarMenuOpen(false);
+                topbarMoreRef.current?.focus(); // before the menu hides the focused action
+              }}
             >
               <AuthButton />
               <button
