@@ -1662,7 +1662,7 @@ export function App({
             <button
               type="button"
               className="btn-ghost-nav"
-              style={{ marginTop: 8, width: '100%', justifyContent: 'flex-start', fontSize: 12 }}
+              style={{ marginTop: 8, width: '100%', justifyContent: 'flex-start', fontSize: '0.75rem' }}
               onClick={onNavigateHome}
             >
               ← Home &amp; Guides
@@ -1759,6 +1759,7 @@ export function App({
               className="theme-toggle-btn"
               onClick={() => setFontSize((f) => (f === 'normal' ? 'large' : 'normal'))}
               title="Toggle Normal / Large text"
+              aria-pressed={fontSize === 'large'}
             >
               <Type size={14} />
               <span>{fontSize === 'large' ? 'Text A+' : 'Text A'}</span>
@@ -2121,7 +2122,7 @@ export function App({
                   <button
                     type="button"
                     className="btn"
-                    style={{ padding: '4px 9px', fontSize: 12.5 }}
+                    style={{ padding: '4px 9px', fontSize: '0.78125rem' }}
                     onClick={toggleStatusCollapsed}
                   >
                     {statusCollapsed ? 'Show next step' : 'Collapse'}
@@ -2957,13 +2958,13 @@ export function App({
                     <table>
                       <thead>
                         <tr>
-                          <th style={{ width: '92px' }}>Order</th>
-                          <th style={{ width: '108px' }}>Code</th>
-                          <th style={{ width: '116px' }}>Date</th>
+                          <th style={{ width: '5.75rem' }}>Order</th>
+                          <th style={{ width: '6.75rem' }}>Code</th>
+                          <th style={{ width: '8.25rem' }}>Date</th>
                           <th>Description &amp; Source File</th>
-                          <th style={{ width: '92px' }}>Pages</th>
-                          <th style={{ width: '74px' }}>Exclude</th>
-                          <th style={{ width: '132px' }}>Actions</th>
+                          <th style={{ width: '5.75rem' }}>Pages</th>
+                          <th style={{ width: '4.625rem' }}>Exclude</th>
+                          <th style={{ width: '8.25rem' }}>Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -3083,7 +3084,7 @@ export function App({
                                   )}
                                 </div>
                               </td>
-                              <td className="input-mono tabular-nums" style={{ fontSize: '12px' }}>
+                              <td className="input-mono tabular-nums" style={{ fontSize: '0.75rem' }}>
                                 {pageRanges[idx]}
                               </td>
                               <td style={{ textAlign: 'center' }}>

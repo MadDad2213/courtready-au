@@ -212,7 +212,7 @@ export function PortalDrawer({
                         handlePartChange(part.partName, { uploaded: e.target.checked })
                       }
                     />
-                    <span className="input-mono" style={{ fontSize: 12.5 }}>
+                    <span className="input-mono" style={{ fontSize: '0.78125rem' }}>
                       {part.partName}
                     </span>
                   </label>

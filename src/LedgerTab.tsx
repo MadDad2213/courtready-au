@@ -367,11 +367,11 @@ export function LedgerTab() {
           <table>
             <thead>
               <tr>
-                <th style={{ width: 112 }}>Date</th>
-                <th style={{ width: 190 }}>Category</th>
+                <th style={{ width: '7rem' }}>Date</th>
+                <th style={{ width: '11.875rem' }}>Category</th>
                 <th>Description</th>
-                <th style={{ width: 130 }}>Amount</th>
-                <th style={{ width: 64 }}></th>
+                <th style={{ width: '8.125rem' }}>Amount</th>
+                <th style={{ width: '4rem' }}></th>
               </tr>
             </thead>
             <tbody>

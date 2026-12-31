@@ -67,7 +67,7 @@ Defined in `src/index.css` (`:root` / `[data-theme='light']` and `[data-theme='d
 
 - **Sans stack (`--sans`):** `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`
 - **Mono stack (`--mono`):** `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (file names, exhibit codes, dates, amounts, stat values)
-- **Base body:** `15px`, `line-height: 1.5` (`[data-font='large'] body` scales to `17px`)
+- **Base body:** `0.9375rem` (15px), `line-height: 1.5`; write every font size in `rem` (or `em`), never `px`. `[data-font='large']` sets the root to `125%`, which scales all text
 - **Headings:** `text-wrap: balance`; tight negative tracking (`-0.015em` to `-0.02em`)
 - **Numbers:** `.tabular-nums` (`font-variant-numeric: tabular-nums`) for counts, page ranges, phone numbers, dates, and currency (`Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' })`)
 - **Copy conventions:** Typographic ellipsis `…` for loading states and placeholders; `en-AU` locale formatting (`Intl.DateTimeFormat('en-AU', ...)`).

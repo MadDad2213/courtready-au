@@ -189,8 +189,8 @@ export function PortalTab({
                   onChange={() => togglePreUploadCheck(item.id)}
                 />
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: 13.5 }}>{item.label}</div>
-                  <div className="text-muted" style={{ fontSize: 12.5 }}>
+                  <div style={{ fontWeight: 600, fontSize: '0.84375rem' }}>{item.label}</div>
+                  <div className="text-muted" style={{ fontSize: '0.78125rem' }}>
                     {item.hint}
                   </div>
                 </div>
@@ -426,7 +426,7 @@ export function PortalTab({
                   checked={part.uploaded}
                   onChange={(e) => handleTogglePart(part.partName, e.target.checked)}
                 />
-                <span className="input-mono" style={{ fontSize: 12.5 }}>
+                <span className="input-mono" style={{ fontSize: '0.78125rem' }}>
                   {part.partName}
                 </span>
               </label>

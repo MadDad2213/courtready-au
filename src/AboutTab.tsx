@@ -6,7 +6,7 @@ export function AboutTab() {
       <section className="panel" style={{ maxWidth: 760 }}>
         <header className="panel-header">
           <div>
-            <h2 className="panel-title" style={{ fontSize: 16, textTransform: 'none', letterSpacing: '-0.01em' }}>
+            <h2 className="panel-title" style={{ fontSize: '1rem', textTransform: 'none', letterSpacing: '-0.01em' }}>
               Why I built this
             </h2>
           </div>

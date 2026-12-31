@@ -263,7 +263,7 @@ export function ChronologyTab({
               onChange={(e) => setDraft({ ...draft, date: e.target.value })}
             />
             {!draft.date && draft.event.trim() && (
-              <span style={{ fontSize: 11.5, color: 'var(--danger)', marginTop: 3 }}>
+              <span style={{ fontSize: '0.71875rem', color: 'var(--danger)', marginTop: 3 }}>
                 Date is required
               </span>
             )}
@@ -332,7 +332,7 @@ export function ChronologyTab({
             <Plus size={14} /> {editingId ? 'Save Changes' : 'Add Event'}
           </button>
           {(!draft.date || !draft.event.trim()) && (
-            <span style={{ fontSize: 12, color: 'var(--text-muted)', alignSelf: 'center' }}>
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)', alignSelf: 'center' }}>
               {!draft.date && !draft.event.trim()
                 ? 'Fill in a date and event description to add'
                 : !draft.date
@@ -353,12 +353,12 @@ export function ChronologyTab({
           <table>
             <thead>
               <tr>
-                <th style={{ width: 112 }}>Date</th>
-                <th style={{ width: 130 }}>Category</th>
+                <th style={{ width: '7rem' }}>Date</th>
+                <th style={{ width: '8.125rem' }}>Category</th>
                 <th>Event</th>
-                <th style={{ width: 120 }}>Exhibit</th>
-                <th style={{ width: 180 }}>Source</th>
-                <th style={{ width: 88 }}>Actions</th>
+                <th style={{ width: '7.5rem' }}>Exhibit</th>
+                <th style={{ width: '11.25rem' }}>Source</th>
+                <th style={{ width: '5.5rem' }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -376,7 +376,7 @@ export function ChronologyTab({
                         <button
                           type="button"
                           className="btn"
-                          style={{ padding: '2px 7px', fontSize: 12 }}
+                          style={{ padding: '2px 7px', fontSize: '0.75rem' }}
                           onClick={() => onJumpToExhibit?.(ex)}
                         >
                           {ex.code}
@@ -385,7 +385,7 @@ export function ChronologyTab({
                         '—'
                       )}
                     </td>
-                    <td className="text-muted" style={{ fontSize: 12.5 }}>
+                    <td className="text-muted" style={{ fontSize: '0.78125rem' }}>
                       {e.source || '—'}
                     </td>
                     <td>

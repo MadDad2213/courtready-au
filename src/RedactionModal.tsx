@@ -478,7 +478,7 @@ export function RedactionModal({
         </header>
 
         <div className="redact-toolbar">
-          <span className="text-muted" style={{ fontSize: 12.5 }}>
+          <span className="text-muted" style={{ fontSize: '0.78125rem' }}>
             Drag rectangles over sensitive text. Export rasterizes every page at ~150–200 DPI so
             underlying text cannot be selected or copied. Original exhibit stays untouched.
           </span>
@@ -487,7 +487,7 @@ export function RedactionModal({
               <>
                 <input
                   className="input"
-                  style={{ width: 170, fontSize: 12.5, padding: '5px 8px' }}
+                  style={{ width: 170, fontSize: '0.78125rem', padding: '5px 8px' }}
                   aria-label="Extra names or terms to redact, comma-separated"
                   placeholder="Extra names (a, b)…"
                   value={customTerms}
@@ -512,7 +512,7 @@ export function RedactionModal({
             >
               Prev
             </button>
-            <span className="tabular-nums" style={{ fontSize: 12.5, fontWeight: 600 }}>
+            <span className="tabular-nums" style={{ fontSize: '0.78125rem', fontWeight: 600 }}>
               Page {pageNo} / {totalPages} ({currentRects.length} box
               {currentRects.length === 1 ? '' : 'es'})
             </span>
