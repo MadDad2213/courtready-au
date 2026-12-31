@@ -217,7 +217,13 @@ export function RemindersTab({
     setFormNotice(null);
     try {
       await onSaveReminder(item);
-      setDraft((d) => ({ ...d, title: '', notes: '', linkedExhibitId: '' }));
+      // Clear only what was submitted, in case the next reminder was started during the save
+      setDraft((d) => ({
+        ...d,
+        title: d.title === draft.title ? '' : d.title,
+        notes: d.notes === draft.notes ? '' : d.notes,
+        linkedExhibitId: d.linkedExhibitId === draft.linkedExhibitId ? '' : d.linkedExhibitId,
+      }));
       setFormNotice({ ok: true, text: `Added "${item.title}", due ${formatAuDate(item.dueDate)}.` });
     } catch {
       setFormNotice({
@@ -320,7 +326,7 @@ export function RemindersTab({
     setChecklistNotice(null);
     try {
       await onSaveRemindersBulk(items);
-      setHearingDate('');
+      setHearingDate((current) => (current === hearingDate ? '' : current));
       setChecklistNotice({
         ok: true,
         text: `Added ${items.length} reminders for the hearing on ${formatAuDate(hearingDate)}.`,
@@ -569,7 +575,7 @@ export function RemindersTab({
       {renderGroup('Later', grouped.upcoming)}
       {renderGroup('Completed', grouped.done)}
 
-      {reminders.length === 0 && (
+      {(reminders.length === 0 || loadStatus === 'failed') && (
         <section className="panel">
           {loadStatus === 'loading' && (
             <div className="empty-state" role="status">

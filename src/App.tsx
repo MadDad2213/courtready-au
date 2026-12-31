@@ -692,6 +692,16 @@ export function App({
     updateMatterState({ ...matter, [field]: value });
   };
 
+  const refreshReminders = async (matterId: string) => {
+    try {
+      setReminders(await loadReminders(matterId));
+      setLocalLoadFailed(false);
+    } catch {
+      setReminders([]);
+      setLocalLoadFailed(true);
+    }
+  };
+
   const handleSwitchMatter = async (id: string) => {
     const found = matters.find((m) => m.id === id);
     if (!found) return;
@@ -701,7 +711,7 @@ export function App({
     setUndoState(null);
     setMatter(found);
     setExhibits(await loadExhibits(found.id));
-    setReminders(await loadReminders(found.id));
+    await refreshReminders(found.id);
   };
 
   const handleCreateMatter = async () => {
@@ -710,6 +720,7 @@ export function App({
     setMatter(created);
     setExhibits([]);
     setReminders([]);
+    setLocalLoadFailed(false);
     setPendingExport(null);
     setWarnMsg(null);
     setUndoState(null);
@@ -727,7 +738,7 @@ export function App({
     const next = remaining[0];
     setMatter(next);
     setExhibits(await loadExhibits(next.id));
-    setReminders(await loadReminders(next.id));
+    await refreshReminders(next.id);
   };
 
   const handleAutoRenumber = async () => {
@@ -1006,19 +1017,27 @@ export function App({
     void updateExhibit(item.id, { harmanProtected: nextVal });
   };
 
+  // Update the list directly after a write: a failed reload would look like a failed save.
+  const mergeReminders = (items: ReminderItem[]) => {
+    const ids = new Set(items.map((r) => r.id));
+    setReminders((prev) =>
+      [...prev.filter((r) => !ids.has(r.id)), ...items].sort((a, b) => a.dueAt - b.dueAt),
+    );
+  };
+
   const handleSaveReminder = async (item: ReminderItem) => {
     await saveReminder(item);
-    setReminders(await loadReminders(matter.id));
+    mergeReminders([item]);
   };
 
   const handleSaveRemindersBulk = async (items: ReminderItem[]) => {
     await saveRemindersBulk(items);
-    setReminders(await loadReminders(matter.id));
+    mergeReminders(items);
   };
 
   const handleDeleteReminder = async (id: string) => {
     await deleteReminder(id);
-    setReminders(await loadReminders(matter.id));
+    setReminders((prev) => prev.filter((r) => r.id !== id));
   };
 
   const handleToggleReminderBanner = (enabled: boolean) => {
@@ -1469,6 +1488,7 @@ export function App({
       setUndoState(null);
       setExhibits(restoredExhibits);
       setReminders(restoredReminders);
+      setLocalLoadFailed(false);
       setArchiveMode(null);
       setArchivePassword('');
       setPendingArchiveFile(null);
