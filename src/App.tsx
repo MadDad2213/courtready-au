@@ -3410,12 +3410,18 @@ export function App({
           exhibit={redactExhibit}
           onClose={() => setRedactExhibit(null)}
           onSaveRedactedToBundle={async (file) => {
-            await ingestFileArray([file]);
+            // Throwing keeps the redaction window, and the boxes drawn in it, open
+            if ((await ingestFileArray([file])) === 0) {
+              throw new Error(
+                'The redacted copy was not added to your bundle. Your boxes are still here. Check your connection and try again.',
+              );
+            }
           }}
         />
       )}
 
       <IntegrityModal
+        key={integrityExhibit?.id ?? 'closed'}
         matter={matter}
         exhibits={exhibits}
         exhibit={integrityExhibit}

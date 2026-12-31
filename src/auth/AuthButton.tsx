@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { LogIn } from 'lucide-react';
-import { useAuth0Configured } from './auth0Config';
+import { isAuth0Configured, useAuth0Configured } from './auth0Config';
+
+const DOWNLOAD_FAILED = 'Sign-in could not be downloaded. Reload the page to try again.';
 
 function SignInUnavailableButton({ reason }: { reason: string }) {
   return (
@@ -14,9 +16,7 @@ const ConfiguredAuthButton = lazy(() =>
   import('./ConfiguredAuthButton').then(
     (m) => ({ default: m.ConfiguredAuthButton }),
     () => ({
-      default: () => (
-        <SignInUnavailableButton reason="Sign-in could not be downloaded. Reload the page to try again." />
-      ),
+      default: () => <SignInUnavailableButton reason={DOWNLOAD_FAILED} />,
     }),
   ),
 );
@@ -26,7 +26,13 @@ export function AuthButton() {
 
   if (!configured) {
     return (
-      <SignInUnavailableButton reason="Optional Auth0 sign-in is not configured. Set VITE_AUTH0_DOMAIN and VITE_AUTH0_CLIENT_ID in .env to enable." />
+      <SignInUnavailableButton
+        reason={
+          isAuth0Configured
+            ? DOWNLOAD_FAILED
+            : 'Optional Auth0 sign-in is not configured. Set VITE_AUTH0_DOMAIN and VITE_AUTH0_CLIENT_ID in .env to enable.'
+        }
+      />
     );
   }
 

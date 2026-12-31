@@ -26,6 +26,7 @@ export function IntegrityModal({
 }: IntegrityModalProps) {
   const [meta, setMeta] = useState<ExhibitIntegrityMetadata | null>(null);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [inspectAttempt, setInspectAttempt] = useState(0);
 
   useEffect(() => {
     if (!exhibit) return;
@@ -36,7 +37,7 @@ export function IntegrityModal({
     return () => {
       active = false;
     };
-  }, [exhibit]);
+  }, [exhibit, inspectAttempt]);
 
   useEffect(() => {
     if (!exhibit) return;
@@ -106,6 +107,21 @@ export function IntegrityModal({
           {exportError && (
             <div className="banner banner-error" role="alert" style={{ marginBottom: 12 }}>
               {exportError}
+            </div>
+          )}
+          {meta?.metadataLoadError && (
+            <div className="banner banner-error" role="alert">
+              <span>PDF metadata not checked. {meta.metadataLoadError}</span>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setMeta(null);
+                  setInspectAttempt((n) => n + 1);
+                }}
+              >
+                Try Again
+              </button>
             </div>
           )}
           {!meta ? (

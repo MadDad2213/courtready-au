@@ -14,6 +14,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { readLinkedFile, type LinkedFileEntry } from './fileSystem';
+import { loadPdfjs } from './heavyModules';
 import {
   clearCachedPdfText,
   extractPdfText,
@@ -67,6 +68,7 @@ export function SearchTab({
     duplicatesOnly: false,
   });
   const [indexing, setIndexing] = useState(false);
+  const [indexError, setIndexError] = useState<string | null>(null);
   const [indexProgress, setIndexProgress] = useState({ done: 0, total: 0, skipped: 0, failed: 0 });
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [addingKey, setAddingKey] = useState<string | null>(null);
@@ -112,6 +114,7 @@ export function SearchTab({
   const handleIndexPdfText = async () => {
     if (indexing) return;
     setIndexing(true);
+    setIndexError(null);
 
     const nextCache = new Map(textCache);
     const tasks: Array<
@@ -142,6 +145,15 @@ export function SearchTab({
       if (!nextCache.has(key)) {
         tasks.push({ kind: 'linked', item: lf, key });
       }
+    }
+
+    // Loaded before the loop so a failed download is never counted as an unreadable PDF
+    try {
+      await loadPdfjs();
+    } catch (err) {
+      setIndexError(err instanceof Error ? err.message : 'PDF text could not be indexed.');
+      setIndexing(false);
+      return;
     }
 
     let done = 0;
@@ -239,6 +251,15 @@ export function SearchTab({
             )}
           </div>
         </header>
+
+        {indexError && (
+          <div className="banner banner-error" role="alert">
+            <span>PDFs not indexed. {indexError}</span>
+            <button type="button" className="btn" onClick={() => void handleIndexPdfText()}>
+              Try Again
+            </button>
+          </div>
+        )}
 
         {indexing && indexProgress.total > 0 && (
           <div className="progress-wrap" role="status">

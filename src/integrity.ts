@@ -2,6 +2,8 @@ import { loadPdfLib } from './heavyModules';
 import type { ExhibitItem, MatterConfig } from './types';
 
 export interface ExhibitIntegrityMetadata {
+  /** Set when the PDF tool could not be downloaded, so the PDF metadata is unknown. */
+  metadataLoadError?: string;
   exhibitId: string;
   code: string;
   fileName: string;
@@ -35,8 +37,16 @@ export async function inspectExhibitIntegrity(
   };
 
   if (exhibit.kind === 'pdf') {
+    let pdfLib: Awaited<ReturnType<typeof loadPdfLib>>;
     try {
-      const { PDFDocument } = await loadPdfLib();
+      pdfLib = await loadPdfLib();
+    } catch (err) {
+      // Not the same as a PDF with no metadata, so say so
+      base.metadataLoadError = err instanceof Error ? err.message : 'PDF metadata could not be read.';
+      return base;
+    }
+    try {
+      const { PDFDocument } = pdfLib;
       const doc = await PDFDocument.load(exhibit.data, { ignoreEncryption: true });
       base.pdfCreator = doc.getCreator() || undefined;
       base.pdfProducer = doc.getProducer() || undefined;
