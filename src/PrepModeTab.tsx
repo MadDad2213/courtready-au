@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { GLOSSARY_TERMS, HARMAN_TIP } from './glossary';
 import { HelpTip } from './HelpTip';
 import {
   CheckSquare,
@@ -33,35 +34,8 @@ const PRE_HEARING_ITEMS = [
   'Harman undertaking & s 114Q / Rule 8.11 privacy check completed',
 ];
 
-export const GLOSSARY_TERMS = [
-  {
-    term: 'Interlocutory / Interim',
-    tip: 'A temporary court order made before the final hearing. It is not the final decision.',
-  },
-  {
-    term: 'Jurat',
-    tip: 'A formal written statement confirming the facts in an affidavit are true.',
-  },
-  {
-    term: 'Ex parte',
-    tip: 'A court application made without notifying the other party. Used in urgent situations.',
-  },
-  {
-    term: 'Conduct money',
-    tip: 'A payment made to the court to cover the cost of serving documents on the other party.',
-  },
-  {
-    term: 'ICL',
-    tip: "Independent Child Lawyer - a lawyer appointed to represent the child's best interests.",
-  },
-  {
-    term: 'Harman undertaking',
-    tip: 'A promise to the court to stop a pattern of abusive or vexatious filings. Breach can result in sanctions.',
-  },
-];
-
 export const AU_HELPLINES = [
-  { href: 'tel:1800050321', phone: '1800 050 321', label: 'Legal Aid (national)', phoneClass: 'support-phone' },
+  { href: 'tel:1800050321', phone: '1800 050 321', label: 'Family Relationship Advice Line', phoneClass: 'support-phone' },
   { href: 'tel:1800737732', phone: '1800 737 732', label: '1800RESPECT', phoneClass: 'support-phone' },
   { href: 'tel:131114', phone: '13 11 14', label: 'Lifeline', phoneClass: 'support-phone' },
   { href: '/support', phone: 'Legal Aid Commissions', label: 'State-based', phoneClass: 'support-link' },
@@ -238,7 +212,7 @@ export function PrepModeTab({ exhibits, onPreviewExhibit }: PrepModeTabProps) {
                       {item.startsWith('Harman') && (
                         <HelpTip
                           label="Harman Undertaking"
-                          tip="A court rule (Rule 6.27) forbidding reuse of subpoenaed or disclosed documents outside this case without leave."
+                          tip={HARMAN_TIP}
                         />
                       )}
                     </span>

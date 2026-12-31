@@ -140,15 +140,61 @@ export async function exportEncryptedArchive(
   return out;
 }
 
-export async function importEncryptedArchive(
-  rawBytes: ArrayBuffer,
-  password: string,
-): Promise<{
+export interface RestoredArchive {
   matter: MatterConfig;
   exhibits: ExhibitItem[];
   reminders: ReminderItem[];
   localData?: BackupLocalData;
-}> {
+}
+
+/** Points saved timeline events and pinned files at the restored copies of their files. */
+function relinkExhibits(raw: string, fileIds: Map<string, string>): string {
+  try {
+    const rows: unknown = JSON.parse(raw);
+    if (!Array.isArray(rows)) return raw;
+    return JSON.stringify(
+      rows.map((row) => {
+        const newId = fileIds.get(row?.exhibitId);
+        return newId ? { ...row, exhibitId: newId } : row;
+      }),
+    );
+  } catch {
+    return raw;
+  }
+}
+
+/**
+ * Gives everything in a backup a new id. The case it came from may still be in this browser,
+ * and saving rows under their old ids would move them out of that case.
+ */
+export function assignNewIds(
+  restored: RestoredArchive,
+  newId: () => string = () => crypto.randomUUID(),
+): RestoredArchive {
+  const matterId = newId();
+  const fileIds = new Map(restored.exhibits.map((ex) => [ex.id, newId()]));
+  const localData = restored.localData && { ...restored.localData };
+  for (const key of ['courtready-chronology', 'courtready-prep-pins'] as const) {
+    const raw = localData?.[key];
+    if (localData && typeof raw === 'string') localData[key] = relinkExhibits(raw, fileIds);
+  }
+  return {
+    matter: { ...restored.matter, id: matterId },
+    exhibits: restored.exhibits.map((ex) => ({ ...ex, id: fileIds.get(ex.id) ?? newId(), matterId })),
+    reminders: restored.reminders.map((r) => ({
+      ...r,
+      id: newId(),
+      matterId,
+      linkedExhibitId: fileIds.get(r.linkedExhibitId) ?? '',
+    })),
+    localData,
+  };
+}
+
+export async function importEncryptedArchive(
+  rawBytes: ArrayBuffer,
+  password: string,
+): Promise<RestoredArchive> {
   const bytes = new Uint8Array(rawBytes);
   const magicBytes = new TextEncoder().encode(MAGIC_HEADER);
   const header = new TextDecoder().decode(bytes.slice(0, magicBytes.length));
