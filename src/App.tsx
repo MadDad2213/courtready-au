@@ -127,6 +127,8 @@ import type {
   ReminderItem,
   StampPosition,
 } from './types';
+import { daysUntil, localIsoDate } from './auDate';
+import { useToday } from './useToday';
 
 type NavTab =
   | 'bundle'
@@ -1417,7 +1419,7 @@ export function App({
         '_',
       );
       downloadBlob(new Blob([bytes.slice().buffer], { type: 'application/octet-stream' }), `${base}.courtready`);
-      const stamped = new Date().toISOString().slice(0, 10);
+      const stamped = localIsoDate();
       setLastBackupAt(stamped);
       try {
         localStorage.setItem(LAST_BACKUP_KEY, stamped);
@@ -1563,25 +1565,14 @@ export function App({
     [exhibits],
   );
 
-  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
+  const today = useToday();
   const dueSoonCount = useMemo(() => {
-    const todayMs = new Date(`${todayStr}T00:00:00`).getTime();
-    const sevenDaysMs = todayMs + 7 * 24 * 60 * 60 * 1000;
-    return reminders.filter((r) => {
-      if (r.completed) return false;
-      const dueDayMs = new Date(`${r.dueDate}T00:00:00`).getTime();
-      return dueDayMs <= sevenDaysMs;
-    }).length;
-  }, [reminders, todayStr]);
+    return reminders.filter((r) => !r.completed && daysUntil(r.dueDate, today) <= 7).length;
+  }, [reminders, today]);
 
   const urgentTodayCount = useMemo(() => {
-    const todayMs = new Date(`${todayStr}T00:00:00`).getTime();
-    return reminders.filter((r) => {
-      if (r.completed) return false;
-      const dueDayMs = new Date(`${r.dueDate}T00:00:00`).getTime();
-      return dueDayMs <= todayMs;
-    }).length;
-  }, [reminders, todayStr]);
+    return reminders.filter((r) => !r.completed && daysUntil(r.dueDate, today) <= 0).length;
+  }, [reminders, today]);
 
   const navItems: Array<{
     id: NavTab;

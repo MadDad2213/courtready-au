@@ -17,6 +17,8 @@ import type {
   ReminderPriority,
 } from './types';
 import { InlineRemove } from './InlineRemove';
+import { daysUntil, localIsoDate } from './auDate';
+import { useToday } from './useToday';
 
 interface RemindersTabProps {
   matter: MatterConfig;
@@ -47,18 +49,15 @@ function computeDueAt(dueDate: string, dueTime: string): number {
 function addDaysIso(baseDate: string, deltaDays: number): string {
   const d = new Date(`${baseDate}T12:00:00`);
   d.setDate(d.getDate() + deltaDays);
-  return d.toISOString().slice(0, 10);
+  return localIsoDate(d);
 }
 
-function getRelativeLabel(dueDate: string, completed: boolean): {
+function getRelativeLabel(dueDate: string, completed: boolean, today: string): {
   text: string;
   tone: 'danger' | 'warn' | 'ok' | 'neutral';
 } {
   if (completed) return { text: 'Done', tone: 'ok' };
-  const todayStr = new Date().toISOString().slice(0, 10);
-  const todayMs = new Date(`${todayStr}T00:00:00`).getTime();
-  const dueMs = new Date(`${dueDate}T00:00:00`).getTime();
-  const diffDays = Math.round((dueMs - todayMs) / (24 * 60 * 60 * 1000));
+  const diffDays = daysUntil(dueDate, today);
 
   if (diffDays < 0) return { text: `Overdue by ${Math.abs(diffDays)}d`, tone: 'danger' };
   if (diffDays === 0) return { text: 'Due today', tone: 'warn' };
@@ -138,7 +137,7 @@ export function RemindersTab({
   onSaveRemindersBulk,
   onDeleteReminder,
 }: RemindersTabProps) {
-  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
+  const today = useToday();
   const [hearingDate, setHearingDate] = useState('');
   const [draft, setDraft] = useState<{
     title: string;
@@ -150,7 +149,7 @@ export function RemindersTab({
     notes: string;
   }>(() => ({
     title: '',
-    dueDate: new Date().toISOString().slice(0, 10),
+    dueDate: localIsoDate(),
     dueTime: '09:00',
     category: 'Court Filing',
     priority: 'Normal',
@@ -162,9 +161,6 @@ export function RemindersTab({
   const matterLabel = matter.fileNumber || matter.bundleTitle || 'CourtReady Matter';
 
   const grouped = useMemo(() => {
-    const todayMs = new Date(`${todayStr}T00:00:00`).getTime();
-    const sevenDaysMs = todayMs + 7 * 24 * 60 * 60 * 1000;
-
     const overdue: ReminderItem[] = [];
     const dueSoon: ReminderItem[] = [];
     const upcoming: ReminderItem[] = [];
@@ -175,14 +171,14 @@ export function RemindersTab({
         done.push(r);
         continue;
       }
-      const dueDayMs = new Date(`${r.dueDate}T00:00:00`).getTime();
-      if (dueDayMs < todayMs) overdue.push(r);
-      else if (dueDayMs <= sevenDaysMs) dueSoon.push(r);
+      const days = daysUntil(r.dueDate, today);
+      if (days < 0) overdue.push(r);
+      else if (days <= 7) dueSoon.push(r);
       else upcoming.push(r);
     }
 
     return { overdue, dueSoon, upcoming, done };
-  }, [reminders, todayStr]);
+  }, [reminders, today]);
 
   const handleAdd = async () => {
     if (!draft.title.trim() || !draft.dueDate) return;
@@ -296,7 +292,7 @@ export function RemindersTab({
         </header>
         <div className="check-list">
           {items.map((r) => {
-            const rel = getRelativeLabel(r.dueDate, r.completed);
+            const rel = getRelativeLabel(r.dueDate, r.completed, today);
             const ex = exhibits.find((x) => x.id === r.linkedExhibitId);
             return (
               <div key={r.id} className="check-row" style={{ opacity: r.completed ? 0.65 : 1 }}>

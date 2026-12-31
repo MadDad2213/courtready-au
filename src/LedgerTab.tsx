@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import { AlertTriangle, Download, Plus, Upload } from 'lucide-react';
-import { formatAuDate } from './auDate';
+import { formatAuDate, localIsoDate } from './auDate';
 import { InlineRemove } from './InlineRemove';
 
 type Kind =
@@ -55,7 +55,7 @@ function formatAUDate(isoDate: string): string {
 export function LedgerTab() {
   const [entries, setEntries] = useState<Entry[]>(loadEntries);
   const [draft, setDraft] = useState(() => ({
-    date: new Date().toISOString().slice(0, 10),
+    date: localIsoDate(),
     kind: 'Trust Deposit' as Kind,
     description: '',
     amount: '',

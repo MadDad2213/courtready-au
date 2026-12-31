@@ -3,6 +3,7 @@ import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type { LinkedFileEntry } from './fileSystem';
 import { detectRestrictedFilename, findDuplicateHashes } from './safety';
 import type { ExhibitItem, ExhibitKind } from './types';
+import { localIsoDate } from './auDate';
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
@@ -183,7 +184,7 @@ function buildSnippet(field: string, sourceText: string, query: string): TextSni
 
 function toIsoDate(timestamp: number): string {
   if (!timestamp) return '';
-  return new Date(timestamp).toISOString().slice(0, 10);
+  return localIsoDate(new Date(timestamp));
 }
 
 export function runSearchQuery(
