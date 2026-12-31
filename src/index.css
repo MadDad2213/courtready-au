@@ -12,9 +12,12 @@
   --navy-border: #26385E;
   --heading: #14213D;
   --accent: #D97736;
-  --accent-hover: #C26528;
+  --accent-fill: #B45309;
+  --accent-fill-hover: #92400E;
+  --accent-text: #9A3412;
+  --accent-text-hover: #7C2D12;
+  --control-border: #7A8392;
   --accent-soft: #FDF1E8;
-  --gold: #D97736;
   --gold-soft: #FDF1E8;
   --danger: #B91C1C;
   --danger-soft: #FEF2F2;
@@ -45,9 +48,12 @@
   --navy-border: #26385E;
   --heading: #F8FAFC;
   --accent: #D97736;
-  --accent-hover: #E58749;
+  --accent-fill: #B45309;
+  --accent-fill-hover: #92400E;
+  --accent-text: #FDBA74;
+  --accent-text-hover: #FED7AA;
+  --control-border: #8296BD;
   --accent-soft: rgba(217, 119, 54, 0.2);
-  --gold: #D97736;
   --gold-soft: rgba(217, 119, 54, 0.2);
   --danger: #F87171;
   --danger-soft: rgba(248, 113, 113, 0.16);
@@ -63,6 +69,23 @@
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Chrome that stays navy in both themes needs the light accent for text and focus rings */
+.sidebar,
+.workspace-topbar,
+.modal-header {
+  --accent-text: #FDBA74;
+  --accent-text-hover: #FED7AA;
+}
+
+/* The toast inverts the theme, so its accent does too */
+.toast {
+  --accent-text: #FDBA74;
+}
+
+[data-theme='dark'] .toast {
+  --accent-text: #9A3412;
 }
 
 * {
@@ -269,8 +292,8 @@ button {
 }
 
 .nav-item.active .nav-badge {
-  background: rgba(217, 119, 54, 0.3);
-  color: #FDBA74;
+  background: rgba(0, 0, 0, 0.25);
+  color: #FFFFFF;
 }
 
 .nav-badge-warn {
@@ -453,7 +476,7 @@ button {
 
 .badge-accent {
   background: var(--accent-soft);
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .badge-neutral {
@@ -496,14 +519,14 @@ button {
 }
 
 .btn-primary {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
   color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
+  background: var(--accent-fill-hover);
+  border-color: var(--accent-fill-hover);
 }
 
 .btn-primary:disabled {
@@ -529,8 +552,8 @@ button {
 }
 
 .btn-pinned {
-  color: var(--gold);
-  border-color: var(--gold);
+  color: var(--accent-text);
+  border-color: var(--accent-text);
   background: var(--gold-soft);
 }
 
@@ -637,11 +660,16 @@ button {
   width: 100%;
   padding: 6px 9px;
   border-radius: 6px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   background: var(--surface-alt);
   color: var(--text);
   font-family: inherit;
   font-size: 14px;
+}
+
+.input::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 .select-compact {
@@ -666,7 +694,7 @@ button {
 .input:focus-visible,
 .select:focus-visible,
 .btn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 1px;
 }
 
@@ -858,7 +886,7 @@ button {
 .chip.active {
   background: var(--accent-soft);
   border-color: var(--accent);
-  color: var(--accent-hover);
+  color: var(--accent-text);
 }
 
 .bulk-bar {
@@ -1044,7 +1072,7 @@ tr.row-drag-over {
 }
 
 .result-icon {
-  color: var(--accent);
+  color: var(--accent-text);
   display: inline-flex;
 }
 
@@ -1097,7 +1125,7 @@ tr.row-drag-over {
 
 .snippet-row mark {
   background: var(--gold-soft);
-  color: var(--gold);
+  color: var(--accent-text);
   font-weight: 700;
   padding: 0 2px;
   border-radius: 2px;
@@ -1130,8 +1158,8 @@ tr.row-drag-over {
 }
 
 .jurisdiction-pill.active {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
   color: #ffffff;
 }
 
@@ -1200,17 +1228,17 @@ tr.row-drag-over {
   align-items: center;
   gap: 4px;
   font-size: 13px;
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   transition: color 150ms ease-out;
 }
 
 .law-external-link:hover {
-  color: var(--accent-hover);
+  color: var(--accent-text-hover);
 }
 
 .law-external-link:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 1px;
   border-radius: 4px;
 }
@@ -1239,7 +1267,7 @@ tr.row-drag-over {
 }
 
 .support-phone {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   font-variant-numeric: tabular-nums;
   transition: color 150ms ease-out;
@@ -1247,27 +1275,27 @@ tr.row-drag-over {
 }
 
 .support-phone:hover {
-  color: var(--accent-hover);
+  color: var(--accent-text-hover);
 }
 
 .support-phone:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 1px;
   border-radius: 4px;
 }
 
 .support-link {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: none;
   touch-action: manipulation;
 }
 
 .support-link:hover {
-  color: var(--accent-hover);
+  color: var(--accent-text-hover);
 }
 
 .support-link:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 1px;
   border-radius: 4px;
 }
@@ -1397,8 +1425,8 @@ tr.row-drag-over {
 }
 
 .toast .btn {
-  background: var(--accent);
-  border-color: var(--accent);
+  background: var(--accent-fill);
+  border-color: var(--accent-fill);
   color: #ffffff;
   padding: 4px 10px;
 }
@@ -1568,7 +1596,7 @@ tr.row-drag-over {
 
 /* Warm sidebar active state & accent matter dot */
 .nav-item.active {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #ffffff;
 }
 
@@ -1614,7 +1642,7 @@ tr.row-drag-over {
   width: 20px;
   height: 20px;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #ffffff;
   font-size: 11px;
   font-weight: 700;
@@ -1642,7 +1670,7 @@ tr.row-drag-over {
   justify-content: space-between;
   gap: 8px;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
   font-size: 13.5px;
   margin-bottom: 6px;
 }
@@ -1762,7 +1790,7 @@ tr.row-drag-over {
 .spotlight-tooltip {
   position: fixed;
   z-index: 49;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #ffffff;
   padding: 6px 11px;
   border-radius: 7px;
@@ -1885,12 +1913,12 @@ tr.row-drag-over {
 
 .helptip-btn:hover,
 .helptip-btn:focus-visible {
-  color: var(--accent);
-  border-color: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent-text);
 }
 
 .helptip-btn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--accent-text);
   outline-offset: 1px;
 }
 
@@ -1969,7 +1997,7 @@ tr.row-drag-over {
   font-weight: 700;
   padding: 1px 6px;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: #ffffff;
 }
 
@@ -2057,16 +2085,12 @@ tr.row-drag-over {
   background: transparent;
   border: 0;
   padding: 0;
-  color: var(--accent-hover);
+  color: var(--accent-text);
   font-family: inherit;
   font-size: 13px;
   font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
-}
-
-[data-theme='dark'] .btn-link {
-  color: var(--accent);
 }
 
 .selfrep-funding-section {

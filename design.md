@@ -33,8 +33,10 @@ Defined in `src/index.css` (`:root` / `[data-theme='light']` and `[data-theme='d
 
 | Token | Light | Dark | Usage |
 | :--- | :--- | :--- | :--- |
-| `--accent` / `--gold` | `#D97736` | `#D97736` | Primary accent, active indicators, focus rings |
-| `--accent-hover` | `#C26528` | `#E58749` | Hover accent |
+| `--accent` | `#D97736` | `#D97736` | Decoration only: borders, dots, progress bars, icons. Never text, or a fill behind white text (3.16:1) |
+| `--accent-fill` / `--accent-fill-hover` | `#B45309` / `#92400E` | `#B45309` / `#92400E` | Fills behind white text: primary buttons, active tab, step numbers |
+| `--accent-text` / `--accent-text-hover` | `#9A3412` / `#7C2D12` | `#FDBA74` / `#FED7AA` | Links, active chips, help titles, focus rings. Always `#FDBA74` on navy chrome |
+| `--control-border` | `#7A8392` | `#8296BD` | Input and select borders (at least 3:1) |
 | `--accent-soft` / `--gold-soft` | `#FDF1E8` | `rgba(217, 119, 54, 0.2)` | Soft accent tint |
 | `--danger` | `#B91C1C` | `#F87171` | Errors, destructive actions, restricted warnings |
 | `--danger-soft` | `#FEF2F2` | `rgba(248, 113, 113, 0.16)` | Error banner/badge background |
@@ -90,7 +92,7 @@ Defined in `src/index.css` (`:root` / `[data-theme='light']` and `[data-theme='d
 - **Modals & Drawers:** `.modal-backdrop` / `.modal-card` with `overscroll-behavior: contain`; close icon buttons carry `aria-label="Close"`.
 - **Icon-only buttons:** Must carry explicit `aria-label` and `aria-hidden="true"` on child Lucide icons.
 - **Focus States:**
-  - App: `outline: 2px solid var(--accent); outline-offset: 1px` on `:focus-visible` (inputs, selects, buttons, `.helptip-btn`).
+  - App: `outline: 2px solid var(--accent-text); outline-offset: 1px` on `:focus-visible` (inputs, selects, buttons, `.helptip-btn`).
   - Public site: `outline: 3px solid var(--site-accent-text); outline-offset: 2px` (`#FDBA74` on navy header/hero/footer).
 - **Skip Link & Scroll Offset:** `.site-skip-link` targets `#main-content`; `scroll-padding-top: 88px` on `html`, `scroll-margin-top: 88px` (app) and `84px` (public site) on anchored controls/sections.
 - **Motion:** Transitions list explicit properties (never `transition: all`). Both `src/index.css` and `src/site/site.css` disable animations/transitions under `@media (prefers-reduced-motion: reduce)`.
