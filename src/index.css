@@ -2738,6 +2738,7 @@ tr.row-drag-over {
 @media (max-width: 960px), (any-pointer: coarse) {
   .redact-move-btn {
     display: inline-flex;
+    min-height: 44px;
   }
 }
 
