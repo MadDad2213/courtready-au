@@ -84,6 +84,8 @@ export function PortalTab({
   onSanitizeFilenames,
 }: PortalTabProps) {
   const [report, setReport] = useState<PortalCheckReport | null>(null);
+  const [checkError, setCheckError] = useState<string | null>(null);
+  const [checkAttempt, setCheckAttempt] = useState(0);
   const [copied, setCopied] = useState(false);
   const [preUploadChecks, setPreUploadChecks] = useState<Record<string, boolean>>(() => {
     try {
@@ -117,15 +119,23 @@ export function PortalTab({
 
   useEffect(() => {
     let active = true;
-    runPortalChecks(matter, exhibits).then((res) => {
-      if (active) {
+    runPortalChecks(matter, exhibits).then(
+      (res) => {
+        if (!active) return;
         setReport(res);
-      }
-    });
+        setCheckError(null);
+      },
+      (err: unknown) => {
+        if (!active) return;
+        // Never leave an earlier result on screen as if it were current
+        setReport(null);
+        setCheckError(err instanceof Error ? err.message : 'The checks could not run.');
+      },
+    );
     return () => {
       active = false;
     };
-  }, [matter, exhibits]);
+  }, [matter, exhibits, checkAttempt]);
 
   const handleTogglePart = (partName: string, uploaded: boolean) => {
     const now = uploaded ? localTimestamp() : '';
@@ -354,7 +364,24 @@ export function PortalTab({
         </div>
 
         <div className="check-list">
-          {!report && <div className="empty-state">Running ComCourts checks…</div>}
+          {!report && !checkError && (
+            <div className="empty-state">Running ComCourts checks…</div>
+          )}
+          {checkError && (
+            <div className="banner banner-error" role="alert">
+              <span>Checks not run. {checkError}</span>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setCheckError(null);
+                  setCheckAttempt((n) => n + 1);
+                }}
+              >
+                Try Again
+              </button>
+            </div>
+          )}
           {report?.items.map((item) => (
               <div key={item.id} className="check-row">
                 <div className="check-row-main">

@@ -1,4 +1,4 @@
-import { PDFDict, PDFDocument, PDFName } from 'pdf-lib';
+import { loadPdfLib } from './heavyModules';
 import type { ExhibitItem, MatterConfig, PortalPartRecord } from './types';
 
 export type CheckSeverity = 'pass' | 'warn' | 'fail';
@@ -99,6 +99,8 @@ export async function runPortalChecks(
   // 3. PDF Portfolio / Embedded Attachments + Encryption / Corruption
   const encryptedFiles: string[] = [];
   const portfolioFiles: string[] = [];
+  // Loaded outside the try so a failed download is never reported as an unreadable PDF
+  const { PDFDict, PDFDocument, PDFName } = await loadPdfLib();
   for (const ex of active) {
     if (ex.kind !== 'pdf') continue;
     try {

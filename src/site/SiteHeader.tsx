@@ -4,7 +4,7 @@ import { SiteLink } from './SiteLink';
 
 interface SiteHeaderProps {
   subtitle: string;
-  activeRoute: 'home' | 'guides' | 'support' | 'programs';
+  activeRoute?: 'home' | 'guides' | 'support' | 'programs';
 }
 
 export function SiteHeader({ subtitle, activeRoute }: SiteHeaderProps) {

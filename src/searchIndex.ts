@@ -1,11 +1,8 @@
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
+import { loadPdfjs } from './heavyModules';
 import type { LinkedFileEntry } from './fileSystem';
 import { detectRestrictedFilename, findDuplicateHashes } from './safety';
 import type { ExhibitItem, ExhibitKind } from './types';
 import { localIsoDate } from './auDate';
-
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 const SEARCH_CACHE_DB = 'courtready-search-cache';
 const PDF_TEXT_STORE = 'pdfText';
@@ -122,6 +119,7 @@ export function isRestrictedForIndexing(fileName: string, restrictedReason?: str
 export async function extractPdfText(
   buffer: ArrayBuffer,
 ): Promise<{ text: string; pageCount: number }> {
+  const pdfjsLib = await loadPdfjs();
   const copy = new Uint8Array(buffer.slice(0));
   const loadingTask = pdfjsLib.getDocument({
     data: copy,

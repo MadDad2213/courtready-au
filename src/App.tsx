@@ -43,7 +43,6 @@ import {
   Wrench,
   X,
 } from 'lucide-react';
-import { PDFDocument, StandardFonts } from 'pdf-lib';
 import { AboutTab } from './AboutTab';
 import { parseAnnexuresCsv, serializeAnnexuresCsv } from './annexureCsv';
 import { AuthButton } from './auth/AuthButton';
@@ -106,13 +105,7 @@ import {
   writeFilesToDirectory,
   type LinkedFileEntry,
 } from './fileSystem';
-import {
-  buildBundleExport,
-  buildBundleZip,
-  buildExhibitPreviewPdf,
-  buildIndexPreviewPdf,
-  inspectFile,
-} from './pdfBuilder';
+import { loadPdfBuilder, loadPdfLib, preloadHeavyModules } from './heavyModules';
 import { hasForbiddenPortalChars, sanitizePortalFilename } from './portalChecks';
 import { computeSha256, findDuplicateHashes, formatExhibitCode, getUnconfirmedRestricted } from './safety';
 import { exportChainOfCustodyPdf } from './integrity';
@@ -169,6 +162,7 @@ async function createSamplePdfFile(
   heading: string,
   lines: string[],
 ): Promise<File> {
+  const { PDFDocument, StandardFonts } = await loadPdfLib();
   const doc = await PDFDocument.create();
   const page = doc.addPage([595.28, 841.89]);
   const bold = await doc.embedFont(StandardFonts.HelveticaBold);
@@ -222,21 +216,6 @@ function downloadBlob(blob: Blob, filename: string): void {
 }
 
 function BrandLogo() {
-  const [imgFailed, setImgFailed] = useState(false);
-
-  if (!imgFailed) {
-    return (
-      <img
-        src="/logo.png"
-        alt="CourtReady AU"
-        width={28}
-        height={28}
-        className="brand-logo-img"
-        onError={() => setImgFailed(true)}
-      />
-    );
-  }
-
   return (
     <span className="brand-logo-svg" aria-hidden="true">
       <svg viewBox="0 0 32 32" width="28" height="28" fill="none">
@@ -316,6 +295,7 @@ export function App({
     }
   });
   const [backupOpen, setBackupOpen] = useState(false);
+  useEffect(() => preloadHeavyModules(), []);
   const [openRowId, setOpenRowId] = useState<string | null>(null);
   const [lastPdfExported, setLastPdfExported] = useState(false);
 
@@ -769,8 +749,9 @@ export function App({
     await resequenceExhibits(renumbered);
   };
 
-  const ingestFileArray = async (files: File[]) => {
-    if (files.length === 0) return;
+  /** Returns how many files were added. Failures are shown in the error banner. */
+  const ingestFileArray = async (files: File[]): Promise<number> => {
+    if (files.length === 0) return 0;
     setErrorMsg(null);
     setWarnMsg(null);
 
@@ -782,6 +763,7 @@ export function App({
 
     for (const file of files) {
       try {
+        const { inspectFile } = await loadPdfBuilder();
         const info = await inspectFile(file);
         if (existingHashes.has(info.sha256)) {
           warnings.push(`Duplicate content detected: "${info.fileName}" matches an existing file.`);
@@ -826,10 +808,11 @@ export function App({
     }
     if (warnings.length > 0) setWarnMsg(warnings.join(' '));
     if (errors.length > 0) {
-      const joined = errors.join(' ');
+      const joined = [...new Set(errors)].join(' ');
       setErrorMsg(joined);
       recordValidationError(joined);
     }
+    return added.length;
   };
 
   const handleFiles = async (fileList: FileList | null) => {
@@ -905,6 +888,7 @@ export function App({
   const handlePreviewLinkedFile = async (entry: LinkedFileEntry) => {
     try {
       const file = await readLinkedFile(entry);
+      const { buildExhibitPreviewPdf, inspectFile } = await loadPdfBuilder();
       const info = await inspectFile(file);
       const tempExhibit: ExhibitItem = {
         id: 'preview',
@@ -1073,11 +1057,16 @@ export function App({
   };
 
   const handleExportChainOfCustody = async () => {
-    const bytes = await exportChainOfCustodyPdf(matter, exhibits);
-    downloadBlob(
-      new Blob([bytes.slice().buffer], { type: 'application/pdf' }),
-      'chain-of-custody-certificate.pdf',
-    );
+    setErrorMsg(null);
+    try {
+      const bytes = await exportChainOfCustodyPdf(matter, exhibits);
+      downloadBlob(
+        new Blob([bytes.slice().buffer], { type: 'application/pdf' }),
+        'chain-of-custody-certificate.pdf',
+      );
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : 'Failed to export the Chain of Custody PDF.');
+    }
   };
 
   const handleToggleExclude = (item: ExhibitItem) => {
@@ -1264,8 +1253,9 @@ export function App({
           ],
         ),
       ]);
-      await ingestFileArray(sampleFiles);
-      setSampleFlag(true);
+      const addedCount = await ingestFileArray(sampleFiles);
+      // Otherwise real exhibits added later would be labelled, and cleared, as examples
+      if (addedCount > 0) setSampleFlag(true);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to create example bundle.');
     }
@@ -1313,6 +1303,7 @@ export function App({
 
     try {
       if (type === 'pdf') {
+        const { buildBundleExport } = await loadPdfBuilder();
         const result = await buildBundleExport(matter, exhibits, (percent, message) => {
           setProgress({ phase: 'building', message, percent });
         });
@@ -1353,6 +1344,7 @@ export function App({
         }
         setLastPdfExported(true);
       } else {
+        const { buildBundleZip } = await loadPdfBuilder();
         const { blob, warnings } = await buildBundleZip(matter, exhibits, (percent, message) => {
           setProgress({ phase: 'building', message, percent });
         });
@@ -1407,6 +1399,7 @@ export function App({
 
   const handlePreviewIndex = async () => {
     try {
+      const { buildIndexPreviewPdf } = await loadPdfBuilder();
       const bytes = await buildIndexPreviewPdf(matter, exhibits);
       setPreviewState({ title: 'Preview: 00_Index.pdf', bytes });
     } catch (err) {
@@ -1416,6 +1409,7 @@ export function App({
 
   const handlePreviewExhibit = async (exhibit: ExhibitItem) => {
     try {
+      const { buildExhibitPreviewPdf } = await loadPdfBuilder();
       const bytes = await buildExhibitPreviewPdf(matter, exhibit);
       setPreviewState({
         title: `Preview: ${exhibit.code} — ${exhibit.fileName} (Page 1)`,
@@ -3415,11 +3409,19 @@ export function App({
           key={redactExhibit.id}
           exhibit={redactExhibit}
           onClose={() => setRedactExhibit(null)}
-          onSaveRedactedToBundle={(file) => ingestFileArray([file])}
+          onSaveRedactedToBundle={async (file) => {
+            // Throwing keeps the redaction window, and the boxes drawn in it, open
+            if ((await ingestFileArray([file])) === 0) {
+              throw new Error(
+                'The redacted copy was not added to your bundle. Your boxes are still here. Check your connection and try again.',
+              );
+            }
+          }}
         />
       )}
 
       <IntegrityModal
+        key={integrityExhibit?.id ?? 'closed'}
         matter={matter}
         exhibits={exhibits}
         exhibit={integrityExhibit}

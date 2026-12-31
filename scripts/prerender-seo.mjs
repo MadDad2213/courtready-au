@@ -9,6 +9,14 @@ const GUIDES_DATA_PATH = path.resolve(ROOT_DIR, 'src/pages/guidesData.ts');
 // Canonical production origin (override via SITE_URL env var for custom domains).
 const baseDomain = (process.env.SITE_URL || 'https://courtready-au.pages.dev').replace(/\/+$/, '');
 
+const SHARE_IMAGE_TAGS = [
+  `    <meta property="og:image" content="${baseDomain}/og-image.png" />`,
+  '    <meta property="og:image:width" content="1200" />',
+  '    <meta property="og:image:height" content="630" />',
+  '    <meta property="og:image:alt" content="CourtReady AU: free offline court bundle builder" />',
+  `    <meta name="twitter:image" content="${baseDomain}/og-image.png" />`,
+].join('\n');
+
 function loadGuideRoutes() {
   const source = fs.readFileSync(GUIDES_DATA_PATH, 'utf8');
   const articleBlockRe =
@@ -70,6 +78,15 @@ const ROUTES = [
     schemaType: 'CollectionPage',
     priority: '0.9',
   },
+  {
+    path: '/privacy',
+    title: 'Privacy Policy | CourtReady AU',
+    headline: 'Privacy Policy',
+    description:
+      'How CourtReady AU handles your information: your documents and case details stay on your device, with no account required and no uploads, analytics or tracking.',
+    schemaType: 'WebPage',
+    priority: '0.5',
+  },
   ...loadGuideRoutes(),
 ];
 
@@ -126,7 +143,7 @@ function buildJsonLd(route) {
 }
 
 function buildFallbackBody(title, description) {
-  return `<div id="root"><main style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#1F2937"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><p><a href="/">Home</a> · <a href="/guides">Guides</a> · <a href="/programs">Programs</a> · <a href="/support">Crisis &amp; Support</a> · <a href="/app">Open App — Free</a></p></main></div>`;
+  return `<div id="root"><main style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#1F2937"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><p><a href="/">Home</a> · <a href="/guides">Guides</a> · <a href="/programs">Programs</a> · <a href="/support">Crisis &amp; Support</a> · <a href="/privacy">Privacy</a> · <a href="/app">Open App — Free</a></p></main></div>`;
 }
 
 function replaceMeta(html, route) {
@@ -168,6 +185,7 @@ function replaceMeta(html, route) {
 
   const headExtras = [
     `    <meta property="og:url" content="${canonicalUrl}" />`,
+    SHARE_IMAGE_TAGS,
     `    <meta name="twitter:url" content="${canonicalUrl}" />`,
     `    <link rel="canonical" href="${canonicalUrl}" />`,
   ].join('\n');
@@ -186,7 +204,7 @@ fs.writeFileSync(
   baseHtml
     .replace(
       /<\/head>/i,
-      `    <meta property="og:url" content="${baseDomain}/" />\n    <meta name="twitter:url" content="${baseDomain}/" />\n    <link rel="canonical" href="${baseDomain}/" />\n  </head>`,
+      `    <meta property="og:url" content="${baseDomain}/" />\n${SHARE_IMAGE_TAGS}\n    <meta name="twitter:url" content="${baseDomain}/" />\n    <link rel="canonical" href="${baseDomain}/" />\n  </head>`,
     )
     .replace(
       /<div\s+id="root"><\/div>/i,

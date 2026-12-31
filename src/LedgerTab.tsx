@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { loadPdfLib } from './heavyModules';
 import { AlertTriangle, Download, Plus, Upload } from 'lucide-react';
 import { formatAuDate, localIsoDate } from './auDate';
 import { InlineRemove } from './InlineRemove';
@@ -62,6 +62,7 @@ export function LedgerTab() {
   }));
   const [gstRate, setGstRate] = useState(10);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [exportError, setExportError] = useState<string | null>(null);
   const csvInputRef = useRef<HTMLInputElement | null>(null);
 
   const save = (next: Entry[]) => {
@@ -163,7 +164,8 @@ export function LedgerTab() {
     if (imported.length > 0) save([...entries, ...imported]);
   };
 
-  const exportPdf = async () => {
+  const buildPdf = async (): Promise<Uint8Array> => {
+    const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
     const pdf = await PDFDocument.create();
     const font = await pdf.embedFont(StandardFonts.Helvetica);
     const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
@@ -198,7 +200,18 @@ export function LedgerTab() {
       page.drawText(fmtAud(e.amount), { x: xs[3], y, size: 8.5, font });
     });
 
-    const bytes = await pdf.save();
+    return pdf.save();
+  };
+
+  const exportPdf = async () => {
+    setExportError(null);
+    let bytes: Uint8Array;
+    try {
+      bytes = await buildPdf();
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : 'Failed to export the PDF.');
+      return;
+    }
     const blob = new Blob([bytes.slice().buffer], { type: 'application/pdf' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -250,6 +263,15 @@ export function LedgerTab() {
             </button>
           </div>
         </header>
+
+        {exportError && (
+          <div className="banner banner-error" role="alert" style={{ marginBottom: 12 }}>
+            <span>{exportError}</span>
+            <button type="button" className="btn" onClick={() => void exportPdf()}>
+              Try Again
+            </button>
+          </div>
+        )}
 
         <div className="ledger-stats-grid tabular-nums">
           <div className="stat-box">

@@ -106,5 +106,7 @@ Defined in `src/index.css` (`:root` / `[data-theme='light']` and `[data-theme='d
 ## 6. Assets
 
 - `public/favicon.svg` — app favicon (navy/amber mark)
+- `public/icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` — app icons drawn from `favicon.svg`; remake them if the mark changes
+- `public/og-image.png` — 1200x630 image shown when a link is shared
 - `src/assets/hero.png` — local hero artwork
 - Icons: `lucide-react` (inline SVG, `aria-hidden="true"` when decorative)

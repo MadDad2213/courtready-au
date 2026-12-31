@@ -11,7 +11,7 @@ CourtReady AU is a free, offline-first, zero-upload Australian family law court 
 ## Stack
 - React 19, TypeScript, Vite 8, Tailwind CSS v4, `vite-plugin-pwa`
 - Client-side data/docs: `dexie` (IndexedDB), `pdf-lib`, `pdfjs-dist`, `jszip`, `lucide-react`
-- Optional auth: `@auth0/auth0-react` (`src/auth/OptionalAuth0Provider.tsx`)
+- Optional auth: `@auth0/auth0-react` (`src/auth/signInProvider.ts`)
 - Desktop shell: `src-tauri/`
 - Tests & lint: `vitest` (`vitest run`), `oxlint`
 

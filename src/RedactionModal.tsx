@@ -1,13 +1,10 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
-import { PDFDocument } from 'pdf-lib';
+import { loadPdfjs, loadPdfLib } from './heavyModules';
 import { Download, Eraser, Move, PlusCircle, ScanSearch, Undo2, X } from 'lucide-react';
 import { detectPiiInText, summarizePiiMatches } from './piiDetector';
 import type { ExhibitItem } from './types';
 import { DialogQuickExit } from './DialogQuickExit';
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
 
 interface Rect {
   x: number;
@@ -104,6 +101,7 @@ export function RedactionModal({
             URL.revokeObjectURL(url);
           }
         } else {
+          const pdfjsLib = await loadPdfjs();
           const copy = new Uint8Array(exhibit.data.slice(0));
           const task = pdfjsLib.getDocument({
             data: copy,
@@ -236,6 +234,7 @@ export function RedactionModal({
         .split(',')
         .map((t) => t.trim())
         .filter((t) => t.length >= 2);
+      const pdfjsLib = await loadPdfjs();
       const copy = new Uint8Array(exhibit.data.slice(0));
       const task = pdfjsLib.getDocument({
         data: copy,
@@ -303,6 +302,7 @@ export function RedactionModal({
   };
 
   const buildFlattenedRedactedPdf = async (): Promise<{ bytes: Uint8Array; fileName: string }> => {
+    const { PDFDocument } = await loadPdfLib();
     const outPdf = await PDFDocument.create();
     const outName = `${exhibit.fileName.replace(/\.[^.]+$/, '')}_REDACTED.pdf`;
 
@@ -340,6 +340,7 @@ export function RedactionModal({
         URL.revokeObjectURL(url);
       }
     } else {
+      const pdfjsLib = await loadPdfjs();
       const copy = new Uint8Array(exhibit.data.slice(0));
       const task = pdfjsLib.getDocument({
         data: copy,
