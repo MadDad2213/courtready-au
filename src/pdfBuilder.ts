@@ -16,6 +16,7 @@ import {
 import { convertFileToPdfBytes, isConvertibleFormat } from './converters';
 import { computeSha256, detectRestrictedFilename } from './safety';
 import type { ExhibitItem, ExhibitKind, MatterConfig } from './types';
+import { localIsoDate } from './auDate';
 
 const A4_WIDTH = 595.28;
 const A4_HEIGHT = 841.89;
@@ -397,7 +398,7 @@ async function appendCoverPage(
   const rows: Array<[string, string]> = [
     ['Parties', matter.parties || '—'],
     ['Deponent', matter.deponent || '—'],
-    ['Bundle Date', matter.bundleDate || new Date().toISOString().slice(0, 10)],
+    ['Bundle Date', matter.bundleDate || localIsoDate()],
     ['Exhibits Included', String(exhibitCount)],
   ];
 

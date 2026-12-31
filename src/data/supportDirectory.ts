@@ -1,3 +1,5 @@
+import { localIsoDate } from '../auDate';
+
 export type SupportJurisdiction =
   | 'National'
   | 'SA'
@@ -45,7 +47,7 @@ export interface SupportEntry {
 export function isClosureActive(entry: SupportEntry, now: Date = new Date()): boolean {
   if (!entry.closureNotice) return false;
   if (!entry.closureExpiresAt) return true;
-  const today = now.toISOString().slice(0, 10);
+  const today = localIsoDate(now);
   return today <= entry.closureExpiresAt;
 }
 

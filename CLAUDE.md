@@ -40,6 +40,14 @@ Note: `npm run build` runs TypeScript checking (`tsc -b`), the Vite bundle build
 - Every form control needs a `<label>` or `aria-label`; icon-only buttons need `aria-label` with `aria-hidden="true"` on Lucide icons.
 - List explicit CSS transition properties (never `transition: all`) and keep `prefers-reduced-motion: reduce` support intact.
 
+## UI Work
+- Reuse existing components and design tokens. Name the files you'll reuse before editing; don't create new versions of existing components.
+- Every screen has one main job. Make that action the most visible thing on the screen; everything else is quieter. Quick Exit always stays easy to find.
+- Design every state: empty, loading, error, long text, many items, small screens.
+- Show state in words, not only color ("Overdue", not just a red dot).
+- When a layout decision is unclear and UXKIN is connected, look up real references first and say which ones you used. `design.md` still takes priority.
+- Done means: rendered, checked at 390px and 1440px wide, usable by keyboard.
+
 ## Conventions
 - Keep `src/site/router.ts` and `scripts/prerender-seo.mjs` aligned when adding or renaming public routes.
 - The site address `courtready-au.pages.dev` is set in `index.html`, `public/robots.txt`, `public/sitemap.xml`, `scripts/prerender-seo.mjs`, and `README.md`; change all five together.

@@ -1,5 +1,6 @@
 import Dexie, { type Table } from 'dexie';
 import type { ExhibitItem, MatterBackupJson, MatterConfig, ReminderItem } from './types';
+import { localIsoDate } from './auDate';
 
 class CourtReadyDB extends Dexie {
   matter!: Table<MatterConfig, string>;
@@ -84,7 +85,7 @@ export function createDefaultMatter(id = 'active'): MatterConfig {
     fileNumber: '',
     parties: '',
     bundleTitle: 'Index of Annexures',
-    bundleDate: new Date().toISOString().slice(0, 10),
+    bundleDate: localIsoDate(),
     deponent: '',
     exhibitPrefix: 'EX',
     numberingStyle: 'numeric',

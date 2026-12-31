@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import {
   AlertTriangle,
   ArrowDown,
@@ -127,6 +127,8 @@ import type {
   ReminderItem,
   StampPosition,
 } from './types';
+import { daysUntil, localIsoDate } from './auDate';
+import { useToday } from './useToday';
 
 type NavTab =
   | 'bundle'
@@ -468,6 +470,12 @@ export function App({
       return true;
     }
   });
+  const [reminderStatus, setReminderStatus] = useState<'loading' | 'failed' | 'ready'>('loading');
+  // Lets a finished read or write check which matter is on screen now
+  const activeMatterId = useRef(matter.id);
+  useLayoutEffect(() => {
+    activeMatterId.current = matter.id;
+  }, [matter.id]);
   const [reminderBannerDismissed, setReminderBannerDismissed] = useState(false);
   const [redactExhibit, setRedactExhibit] = useState<ExhibitItem | null>(null);
   const [integrityExhibit, setIntegrityExhibit] = useState<ExhibitItem | null>(null);
@@ -523,10 +531,12 @@ export function App({
         if (active) {
           setExhibits(ex);
           setReminders(rems);
+          setReminderStatus('ready');
         }
       })
       .catch((err) => {
         if (active) {
+          setReminderStatus('failed');
           setErrorMsg(err instanceof Error ? err.message : 'Failed to load local database.');
         }
       })
@@ -688,6 +698,19 @@ export function App({
     updateMatterState({ ...matter, [field]: value });
   };
 
+  const refreshReminders = async (matterId: string) => {
+    setReminders([]);
+    setReminderStatus('loading');
+    try {
+      const rows = await loadReminders(matterId);
+      if (activeMatterId.current !== matterId) return;
+      mergeReminders(rows, true);
+      setReminderStatus('ready');
+    } catch {
+      if (activeMatterId.current === matterId) setReminderStatus('failed');
+    }
+  };
+
   const handleSwitchMatter = async (id: string) => {
     const found = matters.find((m) => m.id === id);
     if (!found) return;
@@ -696,8 +719,7 @@ export function App({
     setPendingExport(null);
     setUndoState(null);
     setMatter(found);
-    setExhibits(await loadExhibits(found.id));
-    setReminders(await loadReminders(found.id));
+    await Promise.all([loadExhibits(found.id).then(setExhibits), refreshReminders(found.id)]);
   };
 
   const handleCreateMatter = async () => {
@@ -706,6 +728,7 @@ export function App({
     setMatter(created);
     setExhibits([]);
     setReminders([]);
+    setReminderStatus('ready');
     setPendingExport(null);
     setWarnMsg(null);
     setUndoState(null);
@@ -722,8 +745,7 @@ export function App({
     setMatters(remaining);
     const next = remaining[0];
     setMatter(next);
-    setExhibits(await loadExhibits(next.id));
-    setReminders(await loadReminders(next.id));
+    await Promise.all([loadExhibits(next.id).then(setExhibits), refreshReminders(next.id)]);
   };
 
   const handleAutoRenumber = async () => {
@@ -1002,19 +1024,32 @@ export function App({
     void updateExhibit(item.id, { harmanProtected: nextVal });
   };
 
+  // Update the list directly after a write: a failed reload would look like a failed save.
+  // `keepListed` is for loads, where a reminder saved meanwhile is newer than the loaded row.
+  const mergeReminders = (items: ReminderItem[], keepListed = false) => {
+    const incoming = items.filter((r) => r.matterId === activeMatterId.current);
+    setReminders((prev) => {
+      const [older, newer] = keepListed ? [incoming, prev] : [prev, incoming];
+      const newerIds = new Set(newer.map((r) => r.id));
+      return [...older.filter((r) => !newerIds.has(r.id)), ...newer].sort(
+        (a, b) => a.dueAt - b.dueAt,
+      );
+    });
+  };
+
   const handleSaveReminder = async (item: ReminderItem) => {
     await saveReminder(item);
-    setReminders(await loadReminders(matter.id));
+    mergeReminders([item]);
   };
 
   const handleSaveRemindersBulk = async (items: ReminderItem[]) => {
     await saveRemindersBulk(items);
-    setReminders(await loadReminders(matter.id));
+    mergeReminders(items);
   };
 
   const handleDeleteReminder = async (id: string) => {
     await deleteReminder(id);
-    setReminders(await loadReminders(matter.id));
+    setReminders((prev) => prev.filter((r) => r.id !== id));
   };
 
   const handleToggleReminderBanner = (enabled: boolean) => {
@@ -1417,7 +1452,7 @@ export function App({
         '_',
       );
       downloadBlob(new Blob([bytes.slice().buffer], { type: 'application/octet-stream' }), `${base}.courtready`);
-      const stamped = new Date().toISOString().slice(0, 10);
+      const stamped = localIsoDate();
       setLastBackupAt(stamped);
       try {
         localStorage.setItem(LAST_BACKUP_KEY, stamped);
@@ -1465,6 +1500,7 @@ export function App({
       setUndoState(null);
       setExhibits(restoredExhibits);
       setReminders(restoredReminders);
+      setReminderStatus('ready');
       setArchiveMode(null);
       setArchivePassword('');
       setPendingArchiveFile(null);
@@ -1563,25 +1599,14 @@ export function App({
     [exhibits],
   );
 
-  const [todayStr] = useState(() => new Date().toISOString().slice(0, 10));
+  const today = useToday();
   const dueSoonCount = useMemo(() => {
-    const todayMs = new Date(`${todayStr}T00:00:00`).getTime();
-    const sevenDaysMs = todayMs + 7 * 24 * 60 * 60 * 1000;
-    return reminders.filter((r) => {
-      if (r.completed) return false;
-      const dueDayMs = new Date(`${r.dueDate}T00:00:00`).getTime();
-      return dueDayMs <= sevenDaysMs;
-    }).length;
-  }, [reminders, todayStr]);
+    return reminders.filter((r) => !r.completed && daysUntil(r.dueDate, today) <= 7).length;
+  }, [reminders, today]);
 
   const urgentTodayCount = useMemo(() => {
-    const todayMs = new Date(`${todayStr}T00:00:00`).getTime();
-    return reminders.filter((r) => {
-      if (r.completed) return false;
-      const dueDayMs = new Date(`${r.dueDate}T00:00:00`).getTime();
-      return dueDayMs <= todayMs;
-    }).length;
-  }, [reminders, todayStr]);
+    return reminders.filter((r) => !r.completed && daysUntil(r.dueDate, today) <= 0).length;
+  }, [reminders, today]);
 
   const navItems: Array<{
     id: NavTab;
@@ -1956,11 +1981,15 @@ export function App({
         </header>
 
         <main className="workspace-content">
-          {reminderBannerEnabled && !reminderBannerDismissed && urgentTodayCount > 0 && (
+          {reminderBannerEnabled &&
+            !reminderBannerDismissed &&
+            activeNav !== 'reminders' &&
+            urgentTodayCount > 0 && (
             <div className="banner banner-warn" role="status">
               <span>
                 <Bell size={14} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-                You have <strong>{urgentTodayCount}</strong> overdue or due-today reminder(s) in{' '}
+                <strong>{urgentTodayCount}</strong>{' '}
+                {urgentTodayCount === 1 ? 'reminder is' : 'reminders are'} due today or overdue in{' '}
                 <strong>{matter.fileNumber || matter.bundleTitle}</strong>.
               </span>
               <div className="actions">
@@ -3269,6 +3298,7 @@ export function App({
               matter={matter}
               exhibits={exhibits}
               reminders={reminders}
+              loadStatus={reminderStatus}
               bannerEnabled={reminderBannerEnabled}
               onToggleBanner={handleToggleReminderBanner}
               onSaveReminder={handleSaveReminder}

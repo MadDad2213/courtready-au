@@ -13,7 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { HelpTip } from './HelpTip';
-import { formatAuTimestamp } from './auDate';
+import { formatAuTimestamp, localTimestamp } from './auDate';
 import { isFileSystemAccessSupported } from './fileSystem';
 import {
   buildExpectedPortalParts,
@@ -128,7 +128,7 @@ export function PortalTab({
   }, [matter, exhibits]);
 
   const handleTogglePart = (partName: string, uploaded: boolean) => {
-    const now = uploaded ? new Date().toISOString().slice(0, 16).replace('T', ' ') : '';
+    const now = uploaded ? localTimestamp() : '';
     const next = parts.map((p) =>
       p.partName === partName ? { ...p, uploaded, uploadedAt: uploaded ? p.uploadedAt || now : '' } : p,
     );

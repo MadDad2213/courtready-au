@@ -143,8 +143,8 @@ describe('site/router.ts', () => {
   it('expires holiday closure notices automatically after closureExpiresAt', () => {
     const qldWls = SUPPORT_DIRECTORY.find((e) => e.id === 'qld-wls');
     expect(qldWls?.closureExpiresAt).toBe('2027-01-04');
-    expect(isClosureActive(qldWls!, new Date('2026-12-24T00:00:00Z'))).toBe(true);
-    expect(isClosureActive(qldWls!, new Date('2027-01-05T00:00:00Z'))).toBe(false);
+    expect(isClosureActive(qldWls!, new Date(2026, 11, 24))).toBe(true);
+    expect(isClosureActive(qldWls!, new Date(2027, 0, 5))).toBe(false);
   });
 
   it('routes /programs, keeps National separate, covers all jurisdictions, and supports multi-tag filtering', () => {

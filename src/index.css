@@ -469,6 +469,11 @@ button {
   color: var(--danger);
 }
 
+/* --danger is only 3.9:1 on tinted rows in dark mode */
+[data-theme='dark'] .badge-danger {
+  color: #fca5a5;
+}
+
 .badge-warn {
   background: var(--warn-soft);
   color: var(--warn);
