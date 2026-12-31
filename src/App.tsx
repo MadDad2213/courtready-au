@@ -51,10 +51,12 @@ import { ConfirmDialog } from './ConfirmDialog';
 import { CrossRefTab } from './CrossRefTab';
 import {
   collectBackupLocalData,
+  assignNewIds,
   exportEncryptedArchive,
   importEncryptedArchive,
   restoreBackupLocalData,
 } from './encryptedBackup';
+import { HARMAN_TIP } from './glossary';
 import { HelpTip } from './HelpTip';
 import { IntegrityModal } from './IntegrityModal';
 import { LawLibraryTab } from './LawLibraryTab';
@@ -1489,23 +1491,11 @@ export function App({
   const handleImportEncryptedArchive = async () => {
     if (!pendingArchiveFile) return;
     try {
-      const restored = await importEncryptedArchive(
-        await pendingArchiveFile.arrayBuffer(),
-        archivePassword,
+      const restored = assignNewIds(
+        await importEncryptedArchive(await pendingArchiveFile.arrayBuffer(), archivePassword),
       );
-      const restoredMatter: MatterConfig = {
-        ...restored.matter,
-        id: crypto.randomUUID(),
-        updatedAt: Date.now(),
-      };
-      const restoredExhibits = restored.exhibits.map((ex) => ({
-        ...ex,
-        matterId: restoredMatter.id,
-      }));
-      const restoredReminders = restored.reminders.map((r) => ({
-        ...r,
-        matterId: restoredMatter.id,
-      }));
+      const restoredMatter: MatterConfig = { ...restored.matter, updatedAt: Date.now() };
+      const { exhibits: restoredExhibits, reminders: restoredReminders } = restored;
       await saveMatter(restoredMatter);
       if (restoredExhibits.length > 0) await addExhibits(restoredExhibits);
       if (restoredReminders.length > 0) await saveRemindersBulk(restoredReminders);
@@ -2839,12 +2829,12 @@ export function App({
                                   {item.harmanProtected && (
                                     <span
                                       className="badge badge-warn"
-                                      title="Harman undertaking (Rule 6.27): subpoenaed/disclosed document — do not reuse outside Family Court proceedings without leave."
+                                      title="Harman undertaking (Rules 6.04 and 6.36): subpoenaed/disclosed document — do not reuse outside Family Court proceedings without leave."
                                     >
-                                      Harman Guard (Rule 6.27)
+                                      Harman Guard (Rules 6.04, 6.36)
                                       <HelpTip
                                         label="Harman Undertaking"
-                                        tip="A court rule (Rule 6.27) forbidding reuse of subpoenaed or disclosed documents outside this case without leave."
+                                        tip={HARMAN_TIP}
                                       />
                                     </span>
                                   )}

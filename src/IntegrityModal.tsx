@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Download, ShieldCheck, X } from 'lucide-react';
+import { HARMAN_TIP } from './glossary';
 import { HelpTip } from './HelpTip';
 import {
   exportChainOfCustodyPdf,
@@ -184,13 +185,13 @@ export function IntegrityModal({
                       Harman Undertaking Guard (Subpoenaed / Disclosed Document)
                       <HelpTip
                         label="Harman Undertaking"
-                        tip="A court rule (Rule 6.27) forbidding reuse of subpoenaed or disclosed documents outside this case without leave."
+                        tip={HARMAN_TIP}
                       />
                     </label>
                     <div className="check-detail">
-                      Flags this exhibit as obtained under subpoena or compulsory disclosure (Rule
-                      6.27). Do not reuse outside these Family Court proceedings without Court
-                      leave.
+                      Flags this exhibit as obtained under subpoena or compulsory disclosure (Rules
+                      6.04 and 6.36). Do not reuse outside these Family Court proceedings without
+                      Court leave.
                     </div>
                   </div>
                 </div>

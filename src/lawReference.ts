@@ -258,13 +258,14 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     officialLabel: 'View on AustLII',
   },
   {
+    // Saved pins use these ids, so they stay the same when a citation is corrected
     id: 'rule-6-27',
     jurisdiction: 'Cth',
     category: 'FCFCOA Rules 2021',
-    citation: 'FCFCOA (Family Law) Rules 2021 r 6.27',
+    citation: 'FCFCOA (Family Law) Rules 2021 rr 6.04, 6.36',
     title: 'Use of Documents Obtained Under Subpoena / Disclosure',
     summary:
-      'Restricts the use of documents produced under compulsion (subpoena or disclosure) solely to the proceedings for which they were produced (Harman undertaking).',
+      'Unless the court gives permission, documents you get through disclosure or a subpoena can only be used for that case, and must not be shown to anyone else. You can share them with your lawyer (Harman undertaking).',
     checklist: [
       'Do not use subpoenaed or disclosed documents for collateral purposes (e.g. external complaints or media) without leave of the Court.',
     ],
@@ -275,12 +276,12 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     id: 'rule-6-28',
     jurisdiction: 'Cth',
     category: 'FCFCOA Rules 2021',
-    citation: 'FCFCOA (Family Law) Rules 2021 r 6.28',
+    citation: 'FCFCOA (Family Law) Rules 2021 rr 6.37, 6.38',
     title: 'Inspection & Copying of Subpoenaed Material',
     summary:
-      'Governs who may inspect or copy subpoenaed documents and distinguishes documents subject to objection or inspection-only orders.',
+      'Sets out when parties can inspect and copy subpoenaed documents, and how to object. An objection must be made in writing before the production date on the subpoena.',
     checklist: [
-      'Verify whether subpoenaed records (e.g. police, child protection, medical) are inspection-only or permitted to be copied before annexing.',
+      'Child welfare, criminal, medical and police records can be inspected but not copied under this rule. Check before annexing one.',
     ],
     officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_reg/fcfcour2021130/',
     officialLabel: 'View on AustLII',
@@ -292,7 +293,7 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     citation: 'FCFCOA (Family Law) Rules 2021 r 8.11',
     title: 'Restricted Reports & Confidential Documents',
     summary:
-      'Governs inspection, copying, and handling of restricted court reports (e.g. Child Impact Reports, Family Reports) and documents subject to court restriction.',
+      'Covers family consultant reports, including child impact reports and family reports. The court decides who is given a copy.',
     checklist: [
       'Do not annex or redistribute restricted reports without court leave or express entitlement.',
       'Verify whether a document is marked restricted, sealed, or 16520048 before bundling.',
@@ -322,7 +323,7 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     citation: 'FCFCOA (Family Law) Rules 2021 r 8.18',
     title: 'Material That May Be Struck Out',
     summary:
-      'Allows the Court to strike out affidavit material or annexures that are unnecessary, scandalous, oppressive, vexatious, or inadmissible opinion/argument.',
+      'Allows the court to strike out affidavit material that is inadmissible, unnecessary, irrelevant, too long, scandalous or argumentative, or gives opinions the person is not qualified to give.',
     checklist: [
       'Include only relevant, primary documents referred to in the affidavit.',
       'Avoid duplicating identical exhibits or padding bundles with commentary.',
@@ -334,15 +335,15 @@ export const LAW_REFERENCE_ENTRIES: LawReferenceEntry[] = [
     id: 'rule-10-12',
     jurisdiction: 'Cth',
     category: 'FCFCOA Rules 2021',
-    citation: 'FCFCOA (Family Law) Rules 2021 r 10.12',
+    citation: 'Central Practice Direction: Family Law Case Management',
     title: 'Tender Bundles & Trial Books',
     summary:
-      'Requires parties preparing for trial or final hearing to assemble indexed, paginated bundles of documents intended to be relied upon.',
+      'The court’s standard trial directions ask each party to prepare a bundle of documents that are not annexed to an affidavit, in date order, with page numbers and an index. Follow the orders made in your own case.',
     checklist: [
       'Ensure your Index of Annexures / Tender Bundle matches exact page ranges and includes PDF bookmarks for navigation.',
     ],
-    officialUrl: 'https://www.austlii.edu.au/cgi-bin/viewdoc/au/legis/cth/consol_reg/fcfcour2021130/',
-    officialLabel: 'View on AustLII',
+    officialUrl: 'https://www.fcfcoa.gov.au/fl/pd/fam-cpd',
+    officialLabel: 'View on fcfcoa.gov.au',
   },
 
   // =========================================================================
