@@ -8,7 +8,6 @@ import {
   Download,
   Plus,
   Sparkles,
-  Trash2,
 } from 'lucide-react';
 import type {
   ExhibitItem,
@@ -17,6 +16,7 @@ import type {
   ReminderItem,
   ReminderPriority,
 } from './types';
+import { InlineRemove } from './InlineRemove';
 
 interface RemindersTabProps {
   matter: MatterConfig;
@@ -344,38 +344,14 @@ export function RemindersTab({
                   >
                     <Calendar size={13} /> .ics
                   </button>
-                  {confirmDeleteId === r.id ? (
-                    <>
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        aria-label={`Confirm delete reminder ${r.title}`}
-                        onClick={() => {
-                          void onDeleteReminder(r.id);
-                          setConfirmDeleteId(null);
-                        }}
-                      >
-                        Confirm
-                      </button>
-                      <button
-                        type="button"
-                        className="btn"
-                        onClick={() => setConfirmDeleteId(null)}
-                      >
-                        Cancel
-                      </button>
-                    </>
-                  ) : (
-                    <button
-                      type="button"
-                      className="btn btn-icon btn-danger"
-                      aria-label={`Delete reminder ${r.title}`}
-                      title="Delete reminder"
-                      onClick={() => setConfirmDeleteId(r.id)}
-                    >
-                      <Trash2 size={13} aria-hidden="true" />
-                    </button>
-                  )}
+                  <InlineRemove
+                    label={`Delete reminder ${r.title}`}
+                    confirmLabel={`Confirm delete reminder ${r.title}`}
+                    title="Delete reminder"
+                    open={confirmDeleteId === r.id}
+                    onOpenChange={(open) => setConfirmDeleteId(open ? r.id : null)}
+                    onConfirm={() => void onDeleteReminder(r.id)}
+                  />
                 </div>
               </div>
             );

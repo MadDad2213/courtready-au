@@ -415,11 +415,18 @@ export function App({
       setTopbarMenuOpen(false);
       topbarMoreRef.current?.focus();
     };
+    // Widening the window hides the dropdown; left open, it would swallow the first Esc of Quick Exit
+    const wideLayout = window.matchMedia('(min-width: 961px)');
+    const onLayoutChange = () => {
+      if (wideLayout.matches) setTopbarMenuOpen(false);
+    };
     window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('keydown', onKeyDown);
+    wideLayout.addEventListener('change', onLayoutChange);
     return () => {
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
+      wideLayout.removeEventListener('change', onLayoutChange);
     };
   }, [topbarMenuOpen]);
 

@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { AlertTriangle, Download, Plus, Trash2, Upload } from 'lucide-react';
+import { AlertTriangle, Download, Plus, Upload } from 'lucide-react';
 import { formatAuDate } from './auDate';
+import { InlineRemove } from './InlineRemove';
 
 type Kind =
   | 'Trust Deposit'
@@ -380,38 +381,16 @@ export function LedgerTab() {
                   </td>
                   <td className="input-mono tabular-nums">{fmtAud(e.amount)}</td>
                   <td>
-                    {confirmDeleteId === e.id ? (
-                      <div className="actions" style={{ gap: 4 }}>
-                        <button
-                          type="button"
-                          className="btn btn-danger"
-                          aria-label={`Confirm remove ${e.description || e.kind}`}
-                          onClick={() => {
-                            save(entries.filter((x) => x.id !== e.id));
-                            setConfirmDeleteId(null);
-                          }}
-                        >
-                          Confirm
-                        </button>
-                        <button
-                          type="button"
-                          className="btn"
-                          onClick={() => setConfirmDeleteId(null)}
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn btn-icon btn-danger"
-                        aria-label={`Remove ${e.description || e.kind}`}
+                    <div className="actions" style={{ gap: 4 }}>
+                      <InlineRemove
+                        label={`Remove ${e.description || e.kind}`}
+                        confirmLabel={`Confirm remove ${e.description || e.kind}`}
                         title="Remove entry"
-                        onClick={() => setConfirmDeleteId(e.id)}
-                      >
-                        <Trash2 size={13} aria-hidden="true" />
-                      </button>
-                    )}
+                        open={confirmDeleteId === e.id}
+                        onOpenChange={(open) => setConfirmDeleteId(open ? e.id : null)}
+                        onConfirm={() => save(entries.filter((x) => x.id !== e.id))}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}

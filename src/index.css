@@ -2727,13 +2727,15 @@ tr.row-drag-over {
   display: none;
 }
 
+/* Stays visible while active, so drawing can always be switched back on */
 .redact-move-btn[aria-pressed='true'] {
+  display: inline-flex;
   border-color: var(--accent-fill);
   background: var(--accent-fill);
   color: #ffffff;
 }
 
-@media (max-width: 960px), (pointer: coarse) {
+@media (max-width: 960px), (any-pointer: coarse) {
   .redact-move-btn {
     display: inline-flex;
   }

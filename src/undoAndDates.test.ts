@@ -27,6 +27,25 @@ describe('mergeUndoSnapshot', () => {
     ]);
   });
 
+  it('keeps edits made to surviving exhibits after the removal', () => {
+    const previous = [
+      { ...exhibit('a', 'EX-1'), description: 'Old', date: '' },
+      exhibit('b', 'EX-2', 1),
+      exhibit('c', 'EX-3', 2),
+    ];
+    const current = [
+      { ...exhibit('a', 'EX-1'), description: 'Edited', date: '2026-02-28' },
+      exhibit('c', 'EX-2', 1),
+    ];
+    const merged = mergeUndoSnapshot(previous, current, code);
+    expect(merged[0]).toMatchObject({ code: 'EX-1', description: 'Edited', date: '2026-02-28' });
+    expect(summary(merged)).toEqual([
+      ['a', 'EX-1', 0],
+      ['b', 'EX-2', 1],
+      ['c', 'EX-3', 2],
+    ]);
+  });
+
   it('keeps custom codes and skips ones already in use', () => {
     const previous = [exhibit('a', 'EX-2'), exhibit('b', 'JS-A', 1)];
     const current = [exhibit('new1', 'EX-2'), exhibit('new2', 'EX-9', 1)];

@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
-import { Calendar, Edit3, FileDown, Plus, Sparkles, Trash2 } from 'lucide-react';
+import { Calendar, Edit3, FileDown, Plus, Sparkles } from 'lucide-react';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
 import type { ExhibitItem } from './types';
+import { InlineRemove } from './InlineRemove';
 
 type Track =
   | 'Parenting'
@@ -399,38 +400,14 @@ export function ChronologyTab({
                         >
                           <Edit3 size={13} aria-hidden="true" />
                         </button>
-                        {confirmDeleteId === e.id ? (
-                          <>
-                            <button
-                              type="button"
-                              className="btn btn-danger"
-                              aria-label="Confirm remove event"
-                              onClick={() => {
-                                save(events.filter((x) => x.id !== e.id));
-                                setConfirmDeleteId(null);
-                              }}
-                            >
-                              Confirm
-                            </button>
-                            <button
-                              type="button"
-                              className="btn"
-                              onClick={() => setConfirmDeleteId(null)}
-                            >
-                              Cancel
-                            </button>
-                          </>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn btn-icon btn-danger"
-                            aria-label="Remove event"
-                            title="Remove event"
-                            onClick={() => setConfirmDeleteId(e.id)}
-                          >
-                            <Trash2 size={13} aria-hidden="true" />
-                          </button>
-                        )}
+                        <InlineRemove
+                          label="Remove event"
+                          confirmLabel="Confirm remove event"
+                          title="Remove event"
+                          open={confirmDeleteId === e.id}
+                          onOpenChange={(open) => setConfirmDeleteId(open ? e.id : null)}
+                          onConfirm={() => save(events.filter((x) => x.id !== e.id))}
+                        />
                       </div>
                     </td>
                   </tr>
