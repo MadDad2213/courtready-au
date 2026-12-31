@@ -41,6 +41,7 @@
 - [ ] Test that restoring gives the case, files and reminders new ids, and that reminder, timeline and pinned-file links follow them
 - [ ] Run both and see them fail, then implement, then see them pass
 - [ ] In the browser: back up a case, restore it, and check the original still has its files and reminders
+- [ ] Still open: the timeline and pinned files are saved once for the whole app, so a restore replaces them. Test that after a restore the original case's timeline and pinned files still point to its own files, and check the same in the browser. Saving them per case, or keeping both sets, would each work
 
 ### Task 2: Keep documents
 
@@ -108,7 +109,7 @@ getDocumentGuide(type: DocumentType, subpoenaRole?: 'named' | 'copy' | null): Do
 
 **Files:** Create `src/documentReader.ts`, `src/documentReader.test.ts`. Modify `src/DocumentsTab.tsx`.
 
-**Consumes:** `extractPdfText`, which returns text as lines of `[p.1] ...`.
+**Consumes:** `extractPdfText`, which returns text as lines of `[p.1] ...`. It stops after 400 pages or 450,000 characters without saying so. Change it to also report when it stopped early.
 
 **Produces:**
 
@@ -138,7 +139,7 @@ interface FoundDate {
   label: 'Hearing' | 'File by' | 'Produce by' | 'Date';
   group: 'upcoming' | 'other';
 }
-findDates(text: string, today: string): FoundDate[]   // each date once, soonest first
+findDates(text: string, today: string): FoundDate[]   // soonest first; two things on one day stay separate
 responseDueDate(receivedIso: string): string          // 28 days later
 ```
 
@@ -146,6 +147,8 @@ responseDueDate(receivedIso: string): string          // 28 days later
 
 - [ ] Test `3 February 2027`, `Feb 3, 2027`, `3/2/2027` and `03.02.27`, all 2027-02-03
 - [ ] Test: `31/02/2027` is ignored; `3/4/27` is 3 April; past dates and dates near "born" or "date of birth" go in `other`; a file or phone number is not a date
+- [ ] Test: `3 February 2027` as both "Hearing" and "File by" gives two entries, each with its own label, time and context. Only exact repeats (same date, time and label) are merged
+- [ ] Test: when reading stopped early, a deadline past that point is missed, and the page says "We only read part of this document. Check the rest yourself", even if other dates were found
 - [ ] Test `responseDueDate('2027-01-01')` is `2027-01-29`
 - [ ] Test: restoring a backup keeps the link between a reminder and its document; deleting the document keeps the reminder and clears the link
 - [ ] Build the dates section: Add reminder, Not a date I need, and Add my own date. No reminder is saved without a click

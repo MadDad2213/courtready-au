@@ -44,6 +44,27 @@ describe('Start Here steps', () => {
     }
   });
 
+  it('includes the court requirements that are easy to miss', () => {
+    const step = (slug: string, id: string) => {
+      const steps = START_PATHWAYS.find((p) => p.slug === slug)!.steps;
+      const at = steps.findIndex((s) => s.id === id);
+      return { at, text: JSON.stringify(steps[at] ?? '') };
+    };
+    // Super splitting by consent: tell the fund 28 days before filing, and file its reply
+    expect(step('agree', 'super-notice').text).toMatch(/at least 28 days before/);
+    expect(step('agree', 'super-notice').text).toMatch(/does not object/);
+    expect(step('agree', 'super-notice').at).toBeLessThan(step('agree', 'lodge').at);
+    // A response is filed and served inside the same 28 days
+    expect(step('served', 'dates').text).toMatch(/28 days.*file a response and serve it/);
+    expect(step('served', 'serve').text).toMatch(/28 days/);
+    expect(step('served', 'forms').text).toMatch(/Application in a proceeding/);
+    expect(step('served', 'forms').text).toMatch(/Section 60I certificate/);
+    expect(step('children', 'forms').text).toMatch(/Affidavit.*abuse, family violence or risk/);
+    // Urgent applications still have to be served
+    expect(step('urgent', 'serve').at).toBeGreaterThan(step('urgent', 'lodge').at);
+    expect(step('urgent', 'serve').text).toMatch(/proof of service/);
+  });
+
   it('lists every pathway in the sitemap', () => {
     const sitemap = fs.readFileSync('public/sitemap.xml', 'utf8');
     for (const { slug } of START_PATHWAYS) expect(sitemap).toContain(`/start/${slug}</loc>`);

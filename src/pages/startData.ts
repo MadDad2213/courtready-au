@@ -41,7 +41,7 @@ export interface StartPathway {
 }
 
 /** From the court's eFiling page: the portal is closed until 9am AEDT on Thursday 7 January 2027. */
-const PORTAL_CLOSED_UNTIL = Date.parse('2027-01-07T09:00:00+11:00');
+export const PORTAL_CLOSED_UNTIL = Date.parse('2027-01-07T09:00:00+11:00');
 
 export function isPortalClosed(now: number = Date.now()): boolean {
   return now < PORTAL_CLOSED_UNTIL;
@@ -90,8 +90,13 @@ const FORMS = {
   },
   affidavit: {
     text: 'Affidavit',
-    note: 'Your written evidence. Needed if you ask for interim (temporary) orders, or respond to them.',
+    note: 'Your written evidence. Needed if you ask for interim (temporary) orders or respond to them, or if your Notice says there has been child abuse, family violence or risk.',
     href: `${COURT}/fl/forms/affidavit`,
+  },
+  proceeding: {
+    text: 'Application in a proceeding',
+    note: 'If there is already a case.',
+    href: `${COURT}/forms/app-proceeding`,
   },
   violenceOrders: { text: 'Copies of any family violence orders' },
 } satisfies Record<string, StartItem>;
@@ -243,6 +248,31 @@ export const START_PATHWAYS: readonly StartPathway[] = [
         ],
       },
       {
+        id: 'super-notice',
+        title: 'If you want to split super, write to the fund first',
+        paragraphs: [
+          'Skip this step if your orders do not split superannuation. If they do, the trustee of the super fund must be told in writing at least 28 days before you file.',
+        ],
+        items: [
+          {
+            text: 'Send the trustee the terms of the orders you want',
+            note: 'Say that they can object in writing within 28 days of getting your notice.',
+          },
+          {
+            text: 'Wait for the 28 days to pass',
+            note: 'If the trustee objects, get legal advice before you file.',
+          },
+          {
+            text: 'Keep the trustee’s letter or email saying it does not object',
+            note: 'You must file it with your application. Without it, the court cannot make the orders.',
+          },
+          { text: 'Get proof of what the super is worth now' },
+        ],
+        links: [
+          { label: 'The court’s rules for super orders', href: `${COURT}/hdi/apply-consent-orders` },
+        ],
+      },
+      {
         id: 'forms',
         title: 'Fill in the forms',
         paragraphs: ['You both sign and date every page of the proposed orders.'],
@@ -257,8 +287,11 @@ export const START_PATHWAYS: readonly StartPathway[] = [
             text: 'The same proposed orders as an unsigned Word file (.docx)',
             note: 'No locked editing, tracked changes, images or macros.',
           },
-          { ...FORMS.notice, note: 'Only if your orders are about children.' },
-          { text: 'Latest superannuation statement', note: 'Only if you are asking for super orders.' },
+          { ...FORMS.notice, note: 'Only if your orders are about children. You do not need an affidavit with it.' },
+          {
+            text: 'Proof of what the super is worth, and the trustee’s reply',
+            note: 'Only if you are asking to split super. See the step before.',
+          },
         ],
       },
       {
@@ -438,7 +471,7 @@ export const START_PATHWAYS: readonly StartPathway[] = [
         id: 'dates',
         title: 'Write down the dates',
         paragraphs: [
-          'You have 28 days from the day you were served to file a response. Read the papers today and check for an earlier court date.',
+          'You have 28 days from the day you were served to file a response and serve it on the other person. Read the papers today and check for an earlier court date.',
         ],
         items: [
           { text: 'The day you were given the papers' },
@@ -477,11 +510,20 @@ export const START_PATHWAYS: readonly StartPathway[] = [
         items: [
           FORMS.response,
           FORMS.genuineSteps,
-          { ...FORMS.notice, note: 'If the case is about children.' },
-          { ...FORMS.parentingQuestionnaire, note: 'If the case is about children. Not needed if you file an affidavit.' },
+          { ...FORMS.notice, note: 'If the case is about children, or you are asking for parenting orders.' },
+          {
+            text: 'Section 60I certificate, or the non-filing affidavit',
+            note: 'Only if the application is about property or money and you are now asking for parenting orders too.',
+            href: `${COURT}/fl/forms/affidavit-non-filing`,
+          },
+          { ...FORMS.parentingQuestionnaire, note: 'If the case is about children, or you are asking for parenting orders. Not needed if you file an affidavit.' },
           { ...FORMS.financialStatement, note: 'If the case is about property or money.' },
           { ...FORMS.financialQuestionnaire, note: 'If the case is about property or money. Not needed if you file an affidavit.' },
           FORMS.affidavit,
+          {
+            ...FORMS.proceeding,
+            note: 'Only if you are asking for interim (temporary) orders and the other person did not.',
+          },
         ],
         callout:
           'If you do not want to contest any of the orders, you may be able to file a Submitting notice instead. Get legal advice first.',
@@ -510,6 +552,7 @@ export const START_PATHWAYS: readonly StartPathway[] = [
         id: 'serve',
         title: 'Serve your response',
         paragraphs: [
+          'Do this within the same 28 days. Lodging it in time is not enough.',
           'Send the sealed copies to the other person. A response can go to the address for service on their application, by post, or by email if they listed one.',
           'You must prove to the court that you served it.',
         ],
@@ -671,7 +714,7 @@ export const START_PATHWAYS: readonly StartPathway[] = [
         ],
         items: [
           { ...FORMS.initiating, note: 'If there is no case yet.' },
-          { text: 'Application in a proceeding', note: 'If there is already a case.', href: `${COURT}/forms/app-proceeding` },
+          FORMS.proceeding,
           { ...FORMS.affidavit, note: 'The facts, and why it cannot wait.' },
           { text: 'A copy of the latest family violence order, if there is one' },
           { ...FORMS.notice, note: 'If you have not filed one in this case.' },
@@ -696,8 +739,37 @@ export const START_PATHWAYS: readonly StartPathway[] = [
         ],
         links: [PORTAL_LINK, { label: 'Court locations', href: `${COURT}/court-locations` }],
       },
+      {
+        id: 'serve',
+        title: 'Have the other person served',
+        paragraphs: [
+          'Lodging is not the same as serving. The other person must be given the sealed copies as soon as possible, unless a court order says otherwise.',
+        ],
+        items: [
+          {
+            text: 'If this starts a new case, ask someone else over 18 to hand them over',
+            note: 'You cannot do it yourself. A process server can do it for a fee.',
+          },
+          {
+            text: 'For a new case, include the “Marriage, families and separation” brochure',
+            href: `${COURT}/fl/pubs/marriage-families-separation`,
+          },
+          {
+            text: 'If there is already a case, use their address for service',
+            note: 'You can post it, or email it if they listed an email address.',
+          },
+          {
+            text: 'File proof of service before the court date',
+            href: `${COURT}/forms/affidavit-service`,
+          },
+        ],
+        callout:
+          'If there is any risk to you, do not arrange contact with the other person yourself. If there is a family violence order, check that it lets you send documents. Ask a lawyer about serving safely, or about asking the court to change how it is done.',
+        links: [{ label: 'The court’s service steps', href: `${COURT}/hdi/serve-fl-documents` }],
+      },
     ],
     sources: [
+      { label: 'How do I serve family law documents?', href: `${COURT}/hdi/serve-fl-documents` },
       { label: 'Children: My application is urgent', href: `${COURT}/fl/children/urgent-app` },
       { label: 'How do I apply for parenting orders?', href: `${COURT}/fl/hdi/apply-parenting-orders` },
     ],

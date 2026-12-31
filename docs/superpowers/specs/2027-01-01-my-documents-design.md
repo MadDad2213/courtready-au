@@ -115,6 +115,8 @@ It looks for set phrases in the first five pages, such as a form title. The app 
 - Suggests a label from nearby words, such as "Hearing" or "File by". The person can change it.
 - **No reminder is made until the person checks the date and saves it.** They can type their own date if one was missed.
 - If none are found, it says "We did not find any dates. Check the document yourself", never "There are no dates".
+- If the document is too long to read in full, it says "We only read part of this document. Check the rest yourself", even when it found some dates.
+- Two things on the same day, such as a hearing and a filing deadline, are shown separately.
 - Saving uses the existing Reminders, linked to the document. These show inside the app and can be exported to a phone calendar. They do not send alerts by themselves, and the page says so.
 
 **Periods such as "within 28 days" are shown but not calculated,** with one exception. For an Initiating application, the person can enter the day they were given it. The app shows the date 28 days later as "about", tells them to confirm it with the court or a lawyer, and suggests a reminder a week earlier. The 28 days comes from the court's [Response page](https://www.fcfcoa.gov.au/hdi/file-response).

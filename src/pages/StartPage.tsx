@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ExternalLink, Phone, Printer, RotateCcw } from 'lucide-react';
 import { SiteFooter } from '../site/SiteFooter';
 import { SiteHeader } from '../site/SiteHeader';
@@ -6,6 +6,7 @@ import { SiteLink } from '../site/SiteLink';
 import {
   isPortalClosed,
   parseProgress,
+  PORTAL_CLOSED_UNTIL,
   START_PATHWAYS,
   START_PROGRESS_KEY,
   stepKey,
@@ -111,9 +112,19 @@ function StepCard({
 }
 
 function Notices() {
+  const [now, setNow] = useState(() => Date.now());
+  const portalClosed = isPortalClosed(now);
+  // Updating `now` sets a new timer, so one that fires early is followed by another
+  useEffect(() => {
+    if (!portalClosed) return;
+    const wait = Math.min(PORTAL_CLOSED_UNTIL - now, 2 ** 31 - 1); // the longest delay browsers allow
+    const timer = window.setTimeout(() => setNow(Date.now()), wait);
+    return () => window.clearTimeout(timer);
+  }, [now, portalClosed]);
+
   return (
     <>
-      {isPortalClosed() && (
+      {portalClosed && (
         <div className="site-guide-callout" role="note">
           <strong>The court’s portal is closed until 9am (AEDT) on Thursday 7 January 2027.</strong>{' '}
           You can still prepare your forms. If something is due or urgent before then, call the court
@@ -266,6 +277,14 @@ function PathwaySteps({
 
 export function StartPage({ slug, notFound = false }: StartPageProps) {
   const [progress, setProgress] = useState<Set<string>>(loadProgress);
+  // Pick up ticks made in another tab, so saving here does not wipe them (key is null after a full clear)
+  useEffect(() => {
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === START_PROGRESS_KEY || e.key === null) setProgress(loadProgress());
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
   const pathway = notFound ? undefined : START_PATHWAYS.find((p) => p.slug === slug);
 
   const saveProgress = (next: Set<string>) => {
