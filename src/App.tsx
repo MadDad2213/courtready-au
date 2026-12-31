@@ -15,6 +15,7 @@ import {
   EyeOff,
   FileArchive,
   FileDown,
+  FilePlus,
   FolderOpen,
   FolderPlus,
   FolderSync,
@@ -56,6 +57,14 @@ import {
   importEncryptedArchive,
   restoreBackupLocalData,
 } from './encryptedBackup';
+import {
+  canPickFolder,
+  readDroppedEntries,
+  sortFolderFiles,
+  type FolderFile,
+  type SortedFolderFile,
+} from './folderFiles';
+import { FolderReviewDialog } from './FolderReviewDialog';
 import { HARMAN_TIP } from './glossary';
 import { HelpTip } from './HelpTip';
 import { IntegrityModal } from './IntegrityModal';
@@ -446,6 +455,13 @@ export function App({
   const [linkedFiles, setLinkedFiles] = useState<LinkedFileEntry[]>([]);
   const [linkedPanelOpen, setLinkedPanelOpen] = useState(true);
   const [scanningFolder, setScanningFolder] = useState(false);
+  const [folderReview, setFolderReview] = useState<{
+    name: string;
+    files: SortedFolderFile[];
+    adding: { done: number; total: number } | null;
+  } | null>(null);
+  const [readingFolder, setReadingFolder] = useState(false);
+  const stopAdding = useRef(false);
   const [exportFolderHandle, setExportFolderHandle] = useState<FileSystemDirectoryHandle | null>(
     null,
   );
@@ -474,6 +490,7 @@ export function App({
   const [integrityExhibit, setIntegrityExhibit] = useState<ExhibitItem | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const folderInputRef = useRef<HTMLInputElement | null>(null);
   const jsonInputRef = useRef<HTMLInputElement | null>(null);
   const archiveInputRef = useRef<HTMLInputElement | null>(null);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
@@ -752,7 +769,11 @@ export function App({
   };
 
   /** Returns how many files were added. Failures are shown in the error banner. */
-  const ingestFileArray = async (files: File[]): Promise<number> => {
+  const ingestFileArray = async (
+    files: File[],
+    /** Called before each file. Return false to stop and keep what was read so far. */
+    beforeFile?: (index: number) => boolean,
+  ): Promise<number> => {
     if (files.length === 0) return 0;
     setErrorMsg(null);
     setWarnMsg(null);
@@ -763,7 +784,8 @@ export function App({
     const errors: string[] = [];
     const warnings: string[] = [];
 
-    for (const file of files) {
+    for (const [index, file] of files.entries()) {
+      if (beforeFile && !beforeFile(index)) break;
       try {
         const { inspectFile } = await loadPdfBuilder();
         const info = await inspectFile(file);
@@ -804,7 +826,14 @@ export function App({
     }
 
     if (added.length > 0) {
-      await addExhibits(added);
+      try {
+        await addExhibits(added);
+      } catch {
+        setErrorMsg(
+          'These files were not added. Your browser may be out of storage space. Try fewer files at a time.',
+        );
+        return 0;
+      }
       setExhibits((prev) => [...prev, ...added]);
       recordExhibitAdded();
     }
@@ -835,6 +864,64 @@ export function App({
       }
     }
     fileInputRef.current?.click();
+  };
+
+  const reviewFolder = async (name: string, load: () => Promise<FolderFile[]>) => {
+    setErrorMsg(null);
+    setReadingFolder(true);
+    try {
+      const files = await sortFolderFiles(await load(), exhibits);
+      if (files.length === 0) setErrorMsg('There are no files in that folder.');
+      else setFolderReview({ name, files, adding: null });
+    } catch {
+      setErrorMsg('That folder could not be read. Check that you can open it, then try again.');
+    } finally {
+      setReadingFolder(false);
+    }
+  };
+
+  const handleFolderInput = (fileList: FileList | null) => {
+    const files = Array.from(fileList ?? [], (file) => ({
+      file,
+      path: file.webkitRelativePath || file.name,
+    }));
+    if (files.length > 0) void reviewFolder(files[0].path.split('/')[0], async () => files);
+  };
+
+  const handleDrop = (data: DataTransfer) => {
+    // Entries must be read before the drop event ends
+    const entries = Array.from(data.items ?? [])
+      .map((item) => item.webkitGetAsEntry?.() ?? null)
+      .filter((entry) => entry !== null);
+    if (entries.some((entry) => entry.isDirectory)) {
+      const name = entries.length === 1 ? entries[0].name : '';
+      void reviewFolder(name, () => readDroppedEntries(entries));
+    } else {
+      void handleFiles(data.files);
+    }
+  };
+
+  const handleAddFolderFiles = async (files: SortedFolderFile[]) => {
+    const total = files.length;
+    const showProgress = (done: number) =>
+      setFolderReview((prev) => prev && { ...prev, adding: { done, total } });
+    stopAdding.current = false;
+    showProgress(0);
+    const added = await ingestFileArray(
+      files.map((f) => f.file),
+      (index) => {
+        showProgress(index);
+        return !stopAdding.current;
+      },
+    );
+    setFolderReview(null);
+    if (added > 0) {
+      setProgress({
+        phase: 'done',
+        message: `${stopAdding.current ? 'Stopped. ' : ''}Added ${added} of ${total} file${total === 1 ? '' : 's'}.`,
+        percent: 100,
+      });
+    }
   };
 
   const handleLinkFolder = async () => {
@@ -2461,18 +2548,23 @@ export function App({
                 }}
               />
 
+              <input
+                ref={folderInputRef}
+                type="file"
+                webkitdirectory=""
+                multiple
+                hidden
+                onChange={(e) => {
+                  handleFolderInput(e.target.files);
+                  e.target.value = '';
+                }}
+              />
+
+              {/* Clicking anywhere in the box is a mouse shortcut for the Choose files button */}
               <div
                 className={`dropzone ${draggingFiles ? 'dragging' : ''}`}
                 data-spotlight="dropzone"
-                role="button"
-                tabIndex={0}
                 onClick={() => void handleAddFilesClick()}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    void handleAddFilesClick();
-                  }
-                }}
                 onDragOver={(e: DragEvent<HTMLDivElement>) => {
                   e.preventDefault();
                   setDraggingFiles(true);
@@ -2481,14 +2573,36 @@ export function App({
                 onDrop={(e: DragEvent<HTMLDivElement>) => {
                   e.preventDefault();
                   setDraggingFiles(false);
-                  void handleFiles(e.dataTransfer.files);
+                  handleDrop(e.dataTransfer);
                 }}
               >
                 <Upload size={20} aria-hidden="true" />
                 <p>
                   <strong>{exhibits.length > 0 ? 'Add more files' : 'Add your files'}</strong>: drop
-                  them here or click to browse.
+                  files or a whole folder here, or choose below.
                 </p>
+                <div className="dropzone-actions" onClick={(e) => e.stopPropagation()}>
+                  <button type="button" className="btn" onClick={() => void handleAddFilesClick()}>
+                    <FilePlus size={14} aria-hidden="true" /> Choose files
+                  </button>
+                  {canPickFolder() && (
+                    <button
+                      type="button"
+                      className="btn"
+                      disabled={readingFolder}
+                      onClick={() => folderInputRef.current?.click()}
+                    >
+                      <FolderOpen size={14} aria-hidden="true" /> Add a folder
+                    </button>
+                  )}
+                </div>
+                {canPickFolder() && (
+                  <p>
+                    A folder includes all its subfolders. You choose what to add. Your browser may say
+                    “upload”, but the files stay on this device.
+                  </p>
+                )}
+                {readingFolder && <p role="status">Looking through the folder…</p>}
                 <p>
                   PDF, PNG, JPG, WEBP, TXT, MD, CSV or EML. Text, email and WEBP files become PDFs on
                   this device.
@@ -3439,6 +3553,20 @@ export function App({
           setActiveNav('law');
         }}
       />
+
+      {folderReview && (
+        <FolderReviewDialog
+          name={folderReview.name}
+          files={folderReview.files}
+          adding={folderReview.adding}
+          formatBytes={formatBytes}
+          onAdd={(files) => void handleAddFolderFiles(files)}
+          onStop={() => {
+            stopAdding.current = true;
+          }}
+          onCancel={() => setFolderReview(null)}
+        />
+      )}
 
       {confirmAction && (
         <ConfirmDialog

@@ -2277,6 +2277,132 @@ tr.row-drag-over {
   gap: 12px;
 }
 
+/* Folder review: the file list scrolls while the title and buttons stay in view */
+.folder-dialog {
+  width: min(720px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+}
+
+.folder-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.folder-dialog h2:focus {
+  outline: none;
+}
+
+.folder-dialog-body {
+  min-height: 0;
+  padding-right: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.folder-dialog-body progress {
+  width: 100%;
+  accent-color: var(--accent-fill);
+}
+
+.folder-dialog-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-weight: 600;
+}
+
+.folder-dialog-filter .select {
+  width: auto;
+}
+
+.folder-dialog-warn {
+  padding-top: 10px;
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.folder-group {
+  border-top: 1px solid var(--border);
+  padding: 8px 0;
+}
+
+.folder-group h3 {
+  margin: 4px 0;
+  font-size: 0.9375rem;
+  color: var(--heading);
+}
+
+.folder-group-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.folder-group-toggle {
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+}
+
+.folder-group-name,
+.folder-file-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+
+.folder-group ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.folder-group li {
+  padding: 4px 8px;
+  font-size: 0.875rem;
+}
+
+.folder-group li label {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.folder-group li input {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--accent-fill);
+}
+
+.folder-file-note {
+  display: block;
+  color: var(--text-muted);
+}
+
+.dropzone-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin: 10px 0 6px;
+  cursor: default;
+}
+
+@media (max-width: 960px), (pointer: coarse) {
+  .folder-group li label {
+    min-height: 44px;
+  }
+}
+
 /* Show/hide sections: Backup, More Options and exhibit row actions */
 .disclosure-heading {
   margin: 0;
