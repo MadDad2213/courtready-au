@@ -57,6 +57,9 @@ export function LandingPage() {
               <SiteLink to="/app" className="site-btn site-btn-primary">
                 Open App — Free <ArrowRight size={16} aria-hidden="true" />
               </SiteLink>
+              <SiteLink to="/start" className="site-btn site-btn-secondary">
+                New to Court? Start Here
+              </SiteLink>
               {savedExhibitCount > 0 && (
                 <SiteLink to="/app" className="site-btn site-btn-resume">
                   <FolderOpen size={16} aria-hidden="true" />
@@ -68,11 +71,11 @@ export function LandingPage() {
 
             <div className="site-firsttimer">
               <SiteLink to="/app?sample=1" className="site-firsttimer-sample">
-                First time? Try with an example bundle
+                Try with an example bundle
               </SiteLink>
               <span className="site-firsttimer-sep" aria-hidden="true">·</span>
               <SiteLink to="/guides/first-time-self-representing-checklist" className="site-firsttimer-guide">
-                Read the 5-step guide <ArrowRight size={13} aria-hidden="true" />
+                Read the hearing checklist <ArrowRight size={13} aria-hidden="true" />
               </SiteLink>
             </div>
 

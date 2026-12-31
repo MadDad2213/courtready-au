@@ -10,7 +10,7 @@ const SECTIONS: { id: string; heading: string; paragraphs: string[] }[] = [
     id: 'your-files',
     heading: 'Your files stay on your device',
     paragraphs: [
-      'The PDFs, images, case details, notes, timelines, reminders and costs you add to CourtReady AU are stored only in your browser, on the device you are using. They are not uploaded, and we cannot see them.',
+      'The PDFs, images, case details, notes, timelines, reminders, costs and checklist ticks you add to CourtReady AU are stored only in your browser, on the device you are using. They are not uploaded, and we cannot see them.',
       isAuth0Configured
         ? `You do not need an account. If you choose to sign in, Auth0 handles your sign-in details and sets sign-in cookies in your browser, such as auth0.${auth0ClientId}.is.authenticated. We set no other cookies, and we do not use analytics, advertising or tracking.`
         : 'You do not need an account. We do not use analytics, advertising or tracking, and we do not set cookies.',

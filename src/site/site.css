@@ -967,3 +967,224 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Start Here: steps for people new to the court */
+.site-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.site-start {
+  max-width: 820px;
+}
+
+.site-start-title {
+  margin: 0 0 8px;
+  font-size: 2em;
+  color: var(--heading);
+}
+
+.site-start-head {
+  margin-top: 16px;
+}
+
+.site-start-choices,
+.site-start-steps,
+.site-start-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-start-choices {
+  margin-bottom: 20px;
+}
+
+.site-start-choice {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  box-sizing: border-box;
+  color: var(--text);
+  line-height: 1.5;
+  text-decoration: none;
+}
+
+.site-start-choice:hover {
+  border-color: var(--site-accent-text);
+}
+
+.site-start-choice-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 1.1333em;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.site-start-choice-title svg {
+  flex-shrink: 0;
+}
+
+.site-start-count,
+.site-start-note,
+.site-start-disclaimer {
+  color: var(--text-muted);
+  font-size: 0.9333em;
+  line-height: 1.55;
+}
+
+.site-start-note {
+  display: block;
+}
+
+.site-start-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  margin: 20px 0 10px;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.site-start-steps {
+  display: grid;
+  gap: 16px;
+}
+
+.site-start-step {
+  scroll-margin-top: 84px;
+}
+
+.site-start-step h2,
+.site-start-sources h2 {
+  margin: 0 0 8px;
+  font-size: 1.2em;
+  color: var(--heading);
+}
+
+.site-start-step-label {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.7222em;
+  color: var(--site-accent-text);
+}
+
+.site-start-step p,
+.site-start-sources p {
+  margin: 0 0 10px;
+  font-size: 1em;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.site-start-items li {
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+  line-height: 1.5;
+  color: var(--text);
+}
+
+.site-start-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  margin-top: 10px;
+}
+
+.site-start-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--site-accent-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.site-start-link svg {
+  flex-shrink: 0;
+}
+
+.site-start-link:hover {
+  color: var(--site-accent-text-hover);
+}
+
+.site-start-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  margin-top: 10px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.site-start-done input {
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--accent-fill);
+}
+
+.site-start-done input:focus-visible {
+  outline: 3px solid var(--site-accent-text);
+  outline-offset: 2px;
+}
+
+.site-start .site-guide-callout a {
+  color: var(--site-accent-text);
+}
+
+.site-start-disclaimer a {
+  color: var(--site-accent-text);
+}
+
+.site-start-sources {
+  margin-top: 28px;
+}
+
+.site-start-sources .site-start-disclaimer {
+  margin-top: 14px;
+  color: var(--text-muted);
+  font-size: 0.9333em;
+}
+
+.site-start .site-btn-compact {
+  min-height: 44px;
+}
+
+/* When the menu wraps, Quick Exit stays at the top right, however many rows it takes */
+@media (max-width: 1100px) {
+  .site-header-inner {
+    position: relative;
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+
+  .site-header .site-brand {
+    max-width: calc(100% - 9em);
+  }
+
+  .site-header nav {
+    width: 100%;
+  }
+
+  .site-header .site-btn-exit {
+    position: absolute;
+    top: 8px;
+    right: 16px;
+  }
+}

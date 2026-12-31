@@ -193,6 +193,7 @@ describe('site/router.ts', () => {
     map.set('courtready-prep-pins', '[{"exhibitId":"e1"}]');
     map.set('courtready-prep-checklist', '{"step1":true}');
     map.set('courtready-law-pins', '["rule-508"]');
+    map.set('courtready-start-progress', '["children/advice"]');
 
     const collected = collectBackupLocalData(mockStorage);
     expect(Object.keys(collected).sort()).toEqual([...BACKUP_LOCAL_STORAGE_KEYS].sort());
