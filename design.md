@@ -92,6 +92,7 @@ Defined in `src/index.css` (`:root` / `[data-theme='light']` and `[data-theme='d
 - **Panels & Cards:** `.panel` (app) and `.site-card` (public) with `1px solid var(--border)` and `--shadow-sm`.
 - **Badges:** `.badge` (`ok`, `danger`, `warn`, `accent`, `neutral`) using paired soft background and semantic foreground.
 - **Forms:** `.input` and `.select` with `--surface-alt` background and explicit foreground color for Windows dark mode. Every control has a `<label>` or `aria-label`.
+- **Show/hide sections:** Less-used actions sit in an inline section opened by a button with `aria-expanded` and `aria-controls` (`.disclosure-btn`, `.disclosure-body`, `.row-more`). They open in the page rather than floating over it, so they never take the first Esc of Quick Exit. Warnings are never placed only inside a closed section.
 - **Modals & Drawers:** `.modal-backdrop` / `.modal-card` with `overscroll-behavior: contain`; close icon buttons carry `aria-label="Close"`.
 - **Quick Exit in dialogs:** Any dialog that covers the page includes `<DialogQuickExit />` in its header (shown on touch and narrow layouts). Confirmations start focus on Cancel.
 - **Icon-only buttons:** Must carry explicit `aria-label` and `aria-hidden="true"` on child Lucide icons.
