@@ -470,6 +470,7 @@ export function App({
       return true;
     }
   });
+  const [localLoadFailed, setLocalLoadFailed] = useState(false);
   const [reminderBannerDismissed, setReminderBannerDismissed] = useState(false);
   const [redactExhibit, setRedactExhibit] = useState<ExhibitItem | null>(null);
   const [integrityExhibit, setIntegrityExhibit] = useState<ExhibitItem | null>(null);
@@ -529,6 +530,7 @@ export function App({
       })
       .catch((err) => {
         if (active) {
+          setLocalLoadFailed(true);
           setErrorMsg(err instanceof Error ? err.message : 'Failed to load local database.');
         }
       })
@@ -1947,11 +1949,15 @@ export function App({
         </header>
 
         <main className="workspace-content">
-          {reminderBannerEnabled && !reminderBannerDismissed && urgentTodayCount > 0 && (
+          {reminderBannerEnabled &&
+            !reminderBannerDismissed &&
+            activeNav !== 'reminders' &&
+            urgentTodayCount > 0 && (
             <div className="banner banner-warn" role="status">
               <span>
                 <Bell size={14} style={{ verticalAlign: 'text-bottom', marginRight: 6 }} />
-                You have <strong>{urgentTodayCount}</strong> overdue or due-today reminder(s) in{' '}
+                <strong>{urgentTodayCount}</strong>{' '}
+                {urgentTodayCount === 1 ? 'reminder is' : 'reminders are'} due today or overdue in{' '}
                 <strong>{matter.fileNumber || matter.bundleTitle}</strong>.
               </span>
               <div className="actions">
@@ -3260,6 +3266,7 @@ export function App({
               matter={matter}
               exhibits={exhibits}
               reminders={reminders}
+              loadStatus={loading ? 'loading' : localLoadFailed ? 'failed' : 'ready'}
               bannerEnabled={reminderBannerEnabled}
               onToggleBanner={handleToggleReminderBanner}
               onSaveReminder={handleSaveReminder}

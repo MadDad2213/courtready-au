@@ -37,3 +37,11 @@ export function daysUntil(dueDate: string, today: string = localIsoDate()): numb
   const to = new Date(`${dueDate}T00:00:00`).getTime();
   return Math.round((to - from) / (24 * 60 * 60 * 1000));
 }
+
+/** Wording for a deadline, given `daysUntil()`: "Due today", "Due in 3 days", "Overdue by 1 day". */
+export function dueLabel(days: number): string {
+  if (days === 0) return 'Due today';
+  if (days === 1) return 'Due tomorrow';
+  if (days > 1) return `Due in ${days} days`;
+  return days === -1 ? 'Overdue by 1 day' : `Overdue by ${-days} days`;
+}

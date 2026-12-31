@@ -39,6 +39,7 @@ Defined in `src/index.css` (`:root` / `[data-theme='light']` and `[data-theme='d
 | `--control-border` | `#7A8392` | `#8296BD` | Input and select borders (at least 3:1) |
 | `--accent-soft` / `--gold-soft` | `#FDF1E8` | `rgba(217, 119, 54, 0.2)` | Soft accent tint |
 | `--danger` | `#B91C1C` | `#F87171` | Errors, destructive actions, restricted warnings |
+| `.badge-danger` text | `#B91C1C` | `#FCA5A5` | Red badge text; lighter in dark mode so it stays above 4.5:1 on tinted rows |
 | `--danger-soft` | `#FEF2F2` | `rgba(248, 113, 113, 0.16)` | Error banner/badge background |
 | `--warn` | `#B45309` | `#FBBF24` | Rule 5.08 / Harman warnings |
 | `--warn-soft` | `#FFFBEB` | `rgba(251, 191, 36, 0.16)` | Warning banner/badge background |

@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { daysUntil, localIsoDate, localTimestamp } from './auDate';
+import { daysUntil, dueLabel, localIsoDate, localTimestamp } from './auDate';
 import { isClosureActive, type SupportEntry } from './data/supportDirectory';
 
 const originalTz = process.env.TZ;
@@ -42,5 +42,17 @@ describe('local dates in Adelaide', () => {
     const entry = { closureNotice: 'Closed', closureExpiresAt: '2026-03-04' } as SupportEntry;
     expect(isClosureActive(entry, new Date('2026-03-04T02:00:00Z'))).toBe(true);
     expect(isClosureActive(entry, morning)).toBe(false);
+  });
+});
+
+describe('dueLabel', () => {
+  it('says when a deadline is due in full words', () => {
+    expect([-2, -1, 0, 1, 2].map(dueLabel)).toEqual([
+      'Overdue by 2 days',
+      'Overdue by 1 day',
+      'Due today',
+      'Due tomorrow',
+      'Due in 2 days',
+    ]);
   });
 });
