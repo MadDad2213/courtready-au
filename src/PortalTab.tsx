@@ -57,7 +57,7 @@ const PRE_UPLOAD_ITEMS: Array<{ id: string; label: string; hint: string }> = [
   {
     id: 'size',
     label: 'Every PDF part is under 30 MB',
-    hint: 'ComCourts rejects files over 30 MB (use Split Limit = 30 MB if your bundle is larger).',
+    hint: 'ComCourts rejects files over 30 MB (if your bundle is larger, set Split Limit to 30 MB under More Options on Bundle & Exhibits).',
   },
   {
     id: 'preview',
@@ -239,7 +239,8 @@ export function PortalTab({
             <span>
               <strong>Large bundle ({activeTotalMb.toFixed(1)} MB across {activeCount} files):</strong>{' '}
               Everything merges locally in browser memory. On older phones this can feel slow or
-              close the tab — consider setting <strong>Split Limit</strong> to <strong>20–25 MB</strong>{' '}
+              close the tab — consider setting <strong>Split Limit</strong> (Bundle &amp; Exhibits, under More Options) to{' '}
+              <strong>20–25 MB</strong>{' '}
               or exporting on a laptop/desktop.
             </span>
           </div>

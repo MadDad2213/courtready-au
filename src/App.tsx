@@ -7,6 +7,7 @@ import {
   BookOpen,
   Calendar,
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
   DollarSign,
   Eraser,
@@ -127,7 +128,7 @@ import type {
   ReminderItem,
   StampPosition,
 } from './types';
-import { daysUntil, localIsoDate } from './auDate';
+import { daysUntil, formatAuDate, localIsoDate } from './auDate';
 import { useToday } from './useToday';
 
 type NavTab =
@@ -157,10 +158,11 @@ const PIN_HASH_KEY = 'courtready-pin-hash';
 const ONBOARDING_KEY = 'courtready-onboarding-dismissed';
 const UI_MODE_KEY = 'courtready-ui-mode';
 const SAMPLE_MODE_KEY = 'courtready-sample-mode';
-const STATUS_COLLAPSED_KEY = 'courtready-status-collapsed';
+const MORE_OPTIONS_KEY = 'courtready-more-options';
 
 type UiMode = 'simple' | 'all';
-const SIMPLE_NAV_IDS: ReadonlySet<NavTab> = new Set(['bundle', 'portal', 'law', 'about']);
+// 'about' opens from the sidebar footer in both views, so it never forces All Tools
+const SIMPLE_NAV_IDS: ReadonlySet<NavTab> = new Set(['bundle', 'reminders', 'law', 'portal', 'about']);
 
 async function createSamplePdfFile(
   filename: string,
@@ -306,25 +308,25 @@ export function App({
       return false;
     }
   });
-  const [statusCollapsed, setStatusCollapsed] = useState<boolean>(() => {
+  const [moreOptionsOpen, setMoreOptionsOpen] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(STATUS_COLLAPSED_KEY) === '1';
+      return localStorage.getItem(MORE_OPTIONS_KEY) === '1';
     } catch {
       return false;
     }
   });
+  const [backupOpen, setBackupOpen] = useState(false);
+  const [openRowId, setOpenRowId] = useState<string | null>(null);
   const [lastPdfExported, setLastPdfExported] = useState(false);
 
-  const toggleStatusCollapsed = () => {
-    setStatusCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem(STATUS_COLLAPSED_KEY, next ? '1' : '0');
-      } catch {
-        // ignore
-      }
-      return next;
-    });
+  const toggleMoreOptions = () => {
+    const next = !moreOptionsOpen;
+    setMoreOptionsOpen(next);
+    try {
+      localStorage.setItem(MORE_OPTIONS_KEY, next ? '1' : '0');
+    } catch {
+      // ignore
+    }
   };
 
   const setSampleFlag = (val: boolean) => {
@@ -385,6 +387,15 @@ export function App({
   const [archiveMode, setArchiveMode] = useState<'export' | 'import' | null>(null);
   const [archivePassword, setArchivePassword] = useState('');
   const [pendingArchiveFile, setPendingArchiveFile] = useState<File | null>(null);
+  // The password field only exists after the next render
+  const focusArchivePassword = () =>
+    window.setTimeout(() => document.getElementById('archivePassword')?.focus(), 0);
+  const startBackup = () => {
+    setPendingArchiveFile(null);
+    setArchivePassword('');
+    setArchiveMode('export');
+    focusArchivePassword();
+  };
 
   const [matters, setMatters] = useState<MatterConfig[]>([DEFAULT_MATTER]);
   const [matter, setMatter] = useState<MatterConfig>(DEFAULT_MATTER);
@@ -1089,6 +1100,14 @@ export function App({
     await resequenceExhibits(reordered);
   };
 
+  const handleMoveExhibit = (id: string, fromIdx: number, toIdx: number) => {
+    // At either end the pressed button becomes disabled, so keep keyboard focus in the row
+    if (toIdx === 0 || toIdx === exhibits.length - 1) {
+      document.getElementById(`row-more-btn-${id}`)?.focus();
+    }
+    void applyReorder(fromIdx, toIdx);
+  };
+
   const handleDelete = async (id: string) => {
     const target = exhibits.find((e) => e.id === id);
     if (!target) return;
@@ -1112,6 +1131,7 @@ export function App({
     const kept = exhibits
       .filter((e) => !e.excluded)
       .map((item, idx) => ({ ...item, order: idx }));
+    setFilterTab('all'); // the filtered list would now be empty
     setExhibits(kept);
     for (const ex of excluded) {
       await removeExhibit(ex.id);
@@ -1139,6 +1159,7 @@ export function App({
       previous: exhibits,
     });
     const resequenced = kept.map((item, idx) => ({ ...item, order: idx }));
+    setFilterTab('all'); // the filtered list would now be empty
     setExhibits(resequenced);
     for (const ex of removed) {
       await removeExhibit(ex.id);
@@ -1567,8 +1588,33 @@ export function App({
   const exceeds30MbUnsplit = totalActiveBytes > 30 * 1024 * 1024 && matter.maxPartMb === 0;
   const missingDeponent = activeExhibits.length > 0 && !matter.deponent.trim();
 
+  const unlabelledExhibits = activeExhibits.filter((e) => !e.code.trim() || !e.description.trim());
+  const focusFirstUnlabelled = () => {
+    const [first] = unlabelledExhibits;
+    if (!first) return;
+    setFilterTab('all');
+    setSearchQuery('');
+    const field = first.code.trim() ? 'description' : 'code';
+    window.setTimeout(() => document.getElementById(`exhibit-${field}-${first.id}`)?.focus(), 0);
+  };
+  // Filters with nothing in them stay hidden, unless one is still selected
+  const visibleFilters = (
+    [
+      ['all', `All (${counts.all})`, true],
+      ['included', `Included (${counts.included})`, counts.excluded > 0],
+      ['excluded', `Excluded (${counts.excluded})`, counts.excluded > 0],
+      ['restricted', `Restricted (${counts.restricted})`, counts.restricted > 0],
+      ['duplicates', `Duplicates (${counts.duplicates})`, counts.duplicates > 0],
+    ] as Array<[FilterTab, string, boolean]>
+  ).filter(([tab, , hasItems]) => hasItems || filterTab === tab);
+
   const statusFlags: string[] = [];
   if (missingDeponent) statusFlags.push('Missing Deponent name');
+  if (unlabelledExhibits.length > 0) {
+    statusFlags.push(
+      `${unlabelledExhibits.length} exhibit${unlabelledExhibits.length === 1 ? '' : 's'} missing a code or description`,
+    );
+  }
   if (unconfirmedRestricted.length > 0) {
     statusFlags.push(`${unconfirmedRestricted.length} restricted-filename warning(s)`);
   }
@@ -1673,12 +1719,8 @@ export function App({
       badge: warningCount > 0 ? warningCount : undefined,
       badgeTone: warningCount > 0 ? 'warn' : 'default',
     },
-    {
-      id: 'about',
-      label: 'Why I built this',
-      icon: Heart,
-    },
   ];
+  const simpleNavItems = navItems.filter((item) => SIMPLE_NAV_IDS.has(item.id));
 
   const pageTitleMap: Record<NavTab, string> = {
     bundle: 'Bundle & Exhibits',
@@ -1758,20 +1800,17 @@ export function App({
             type="button"
             className="sidebar-mode-btn"
             onClick={toggleUiMode}
-            title="Switch between Simple View (4 core tabs) and All Tools (11 tabs)"
+            title={`Switch between Simple View (${simpleNavItems.length} main tools) and All Tools (${navItems.length})`}
           >
             <span>{uiMode === 'simple' ? 'Simple View' : 'All Tools'}</span>
             <span className="sidebar-mode-pill">
-              {uiMode === 'simple' ? 'Show All 11' : 'Simplify'}
+              {uiMode === 'simple' ? `Show All ${navItems.length}` : 'Simplify'}
             </span>
           </button>
         </div>
 
         <nav className="sidebar-nav">
-          {(uiMode === 'simple'
-            ? navItems.filter((item) => SIMPLE_NAV_IDS.has(item.id))
-            : navItems
-          ).map((item) => {
+          {(uiMode === 'simple' ? simpleNavItems : navItems).map((item) => {
             const Icon = item.icon;
             const active = activeNav === item.id;
             return (
@@ -1846,6 +1885,18 @@ export function App({
               <span>{hintsEnabled ? 'Hints On' : 'Hints Off'}</span>
             </button>
           </div>
+          <button
+            type="button"
+            className="theme-toggle-btn"
+            aria-current={activeNav === 'about' ? 'page' : undefined}
+            onClick={() => {
+              setActiveNav('about');
+              setMobileNavOpen(false);
+            }}
+          >
+            <Heart size={12} aria-hidden="true" />
+            <span>Why I built this</span>
+          </button>
           <button
             type="button"
             className="theme-toggle-btn"
@@ -2079,43 +2130,6 @@ export function App({
 
           {activeNav === 'bundle' && (
             <div className="page-stack">
-              {exhibits.length > 0 && (
-                <section className="ready-strip" aria-label="Ready to file progress">
-                  <div className={`ready-step ${exhibits.length > 0 ? 'done' : ''}`}>
-                    <CheckCircle2 size={15} aria-hidden="true" />
-                    <span>1. Files added ({exhibits.length})</span>
-                  </div>
-                  <div
-                    className={`ready-step ${
-                      activeExhibits.length > 0 &&
-                      activeExhibits.every((e) => e.code.trim() && e.description.trim())
-                        ? 'done'
-                        : ''
-                    }`}
-                  >
-                    <CheckCircle2 size={15} aria-hidden="true" />
-                    <span>2. Annexures labelled</span>
-                  </div>
-                  <button
-                    type="button"
-                    className="ready-step ready-step-btn"
-                    onClick={() => setActiveNav('portal')}
-                  >
-                    <Send size={14} aria-hidden="true" />
-                    <span>3. Check Rule 5.08 &amp; 30&nbsp;MB →</span>
-                  </button>
-                  <button
-                    type="button"
-                    className={`ready-step ready-step-btn ${lastBackupAt ? 'done' : 'warn'}`}
-                    onClick={() => setArchiveMode('export')}
-                  >
-                    <ShieldCheck size={14} aria-hidden="true" />
-                    <span>
-                      {lastBackupAt ? `4. Backed up (${lastBackupAt})` : '4. Save encrypted backup'}
-                    </span>
-                  </button>
-                </section>
-              )}
               {exhibits.length === 0 && !onboardingDismissed && (
                 <section className="onboarding-card">
                   <div className="panel-header" style={{ marginBottom: 4 }}>
@@ -2144,14 +2158,14 @@ export function App({
                       style={{ textAlign: 'left', cursor: 'pointer' }}
                       onClick={() =>
                         setSpotlight({
-                          selector: '[data-spotlight="division"]',
-                          label: 'Choose Div 1 or Div 2 here',
+                          selector: '[data-spotlight="dropzone"]',
+                          label: 'Add your file here',
                         })
                       }
                     >
                       <span className="onboarding-step-num">1</span>
-                      <strong>Pick Division</strong>
-                      <div className="text-muted">Set Div 1, Div 2, or Final Hearing limits.</div>
+                      <strong>Add Your First File</strong>
+                      <div className="text-muted">PDF, PNG, JPG, WEBP, TXT, MD, CSV or EML.</div>
                     </button>
                     <button
                       type="button"
@@ -2160,8 +2174,8 @@ export function App({
                       onClick={() => document.getElementById('fileNumber')?.focus()}
                     >
                       <span className="onboarding-step-num">2</span>
-                      <strong>Add Matter &amp; File No.</strong>
-                      <div className="text-muted">Enter your Court file number &amp; deponent.</div>
+                      <strong>Fill In Case Details</strong>
+                      <div className="text-muted">Your court file number and the deponent’s name.</div>
                     </button>
                     <button
                       type="button"
@@ -2169,167 +2183,142 @@ export function App({
                       style={{ textAlign: 'left', cursor: 'pointer' }}
                       onClick={() =>
                         setSpotlight({
-                          selector: '[data-spotlight="dropzone"]',
-                          label: 'Drop your file here',
+                          selector: '[data-spotlight="division"]',
+                          label: 'Choose Div 1 or Div 2 here',
                         })
                       }
                     >
                       <span className="onboarding-step-num">3</span>
-                      <strong>Drop Your First File</strong>
-                      <div className="text-muted">PDF, PNG, JPG, WEBP, TXT, MD, CSV or EML.</div>
+                      <strong>Pick Division</strong>
+                      <div className="text-muted">Set Div 1, Div 2, or Final Hearing limits.</div>
                     </button>
                   </div>
                 </section>
               )}
 
-              <section className="status-card" aria-label="Where You're At and Next Step">
-                <div className="status-card-bar">
-                  <div className="status-card-snap">
-                    <span className="status-card-title">Where You&rsquo;re At</span>
-                    <span className="tabular-nums text-muted">
-                      {activeExhibits.length} exhibit{activeExhibits.length === 1 ? '' : 's'} &middot;{' '}
-                      ~{estimatedBundlePages} pp &middot; {formatBytes(totalActiveBytes)}
-                    </span>
+              {(exhibits.length > 0 || onboardingDismissed) && (
+                <section className="status-card" aria-label="Next step">
+                  <div className="status-card-bar">
+                    <h2 className="panel-title">Next Step</h2>
                     <span
                       className={`badge ${
-                        activeExhibits.length === 0
+                        activeExhibits.length === 0 || statusFlags.length > 0
                           ? 'badge-warn'
-                          : statusFlags.length > 0
-                            ? 'badge-warn'
-                            : 'badge-ok'
+                          : 'badge-ok'
                       }`}
                     >
                       {activeExhibits.length === 0
-                        ? 'Waiting for files'
-                        : lastPdfExported
-                          ? 'Exported'
-                          : statusFlags.length > 0
-                            ? 'Needs attention'
+                        ? exhibits.length === 0
+                          ? 'Waiting for files'
+                          : 'Nothing included'
+                        : statusFlags.length > 0
+                          ? 'Needs attention'
+                          : lastPdfExported
+                            ? 'Exported'
                             : 'Ready to export'}
                     </span>
                   </div>
-                  <button
-                    type="button"
-                    className="btn"
-                    style={{ padding: '4px 9px', fontSize: '0.78125rem' }}
-                    onClick={toggleStatusCollapsed}
-                  >
-                    {statusCollapsed ? 'Show next step' : 'Collapse'}
-                  </button>
-                </div>
 
-                {!statusCollapsed && (
-                  <div className="status-card-body">
-                    {statusFlags.length > 0 && (
-                      <div className="status-flags">
-                        {statusFlags.map((flag) => (
-                          <span key={flag} className="badge badge-warn">
-                            <AlertTriangle size={12} /> {flag}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="status-next-row">
-                      <span>
-                        <strong>Next step:</strong>{' '}
-                        {lastPdfExported && activeExhibits.length > 0
-                          ? 'PDF exported! Remember: uploading to ComCourts is NOT serving. Wait for the sealed copy, serve the other party (and ICL if appointed), then file an Affidavit of Service.'
-                          : activeExhibits.length === 0
-                            ? 'Drop your supporting files below (or load the Example Bundle to test it out).'
-                            : missingDeponent
-                              ? 'Add your Deponent name above, then check that each annexure label matches your affidavit.'
-                              : statusFlags.length > 0
-                                ? 'Review the flagged item(s) below before exporting so nothing trips you up on upload.'
-                                : "You're ready to build your bundle. Click Export PDF, open it to check page 1 and bookmarks, then head to Portal & Export."}
-                      </span>
-
-                      <div className="actions">
-                        {lastPdfExported && activeExhibits.length > 0 ? (
-                          <button
-                            type="button"
-                            className="btn btn-primary"
-                            onClick={() => setActiveNav('portal')}
-                          >
-                            Open Portal &amp; Export
-                          </button>
-                        ) : activeExhibits.length === 0 ? (
-                          <button
-                            type="button"
-                            className="btn"
-                            onClick={() => void handleLoadSampleBundle()}
-                            disabled={isBusy}
-                          >
-                            Try with an Example Bundle
-                          </button>
-                        ) : missingDeponent ? (
-                          <button
-                            type="button"
-                            className="btn btn-primary"
-                            onClick={() => document.getElementById('deponent')?.focus()}
-                          >
-                            Add Deponent Name
-                          </button>
-                        ) : statusFlags.length > 0 ? (
-                          exceeds30MbUnsplit ? (
-                            <button
-                              type="button"
-                              className="btn btn-primary"
-                              onClick={() => handleMatterField('maxPartMb', 30)}
-                            >
-                              Enable 30 MB Split
-                            </button>
-                          ) : unconfirmedRestricted.length > 0 ? (
-                            <button
-                              type="button"
-                              className="btn"
-                              onClick={() => setFilterTab('restricted')}
-                            >
-                              Review Restricted
-                            </button>
-                          ) : counts.duplicates > 0 ? (
-                            <button
-                              type="button"
-                              className="btn"
-                              onClick={() => setFilterTab('duplicates')}
-                            >
-                              Review Duplicates
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              className="btn"
-                              onClick={() => setActiveNav('portal')}
-                            >
-                              Open Portal Checks
-                            </button>
-                          )
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              className="btn btn-primary"
-                              onClick={() => void runExport('pdf', Boolean(exportFolderHandle))}
-                              disabled={isBusy}
-                            >
-                              <FileDown size={14} /> Export PDF
-                            </button>
-                            <button
-                              type="button"
-                              className="btn"
-                              onClick={() => setActiveNav('portal')}
-                            >
-                              Portal &amp; Export
-                            </button>
-                          </>
-                        )}
-                      </div>
+                  <div className="status-next-row">
+                    <p>
+                      {activeExhibits.length === 0
+                        ? exhibits.length === 0
+                          ? 'Add the documents that support your affidavit.'
+                          : 'Every exhibit is excluded. Include at least one, or add more files.'
+                        : missingDeponent
+                          ? 'Add the name of the person making the affidavit (the deponent).'
+                          : unlabelledExhibits.length > 0
+                            ? 'Give every exhibit a code and a description that match your affidavit.'
+                            : statusFlags.length > 0
+                              ? 'Check the warnings here before you export.'
+                              : lastPdfExported
+                                ? 'PDF exported! Remember: uploading to ComCourts is NOT serving. Wait for the sealed copy, serve the other party (and ICL if appointed), then file an Affidavit of Service.'
+                                : 'Your bundle is ready. Export the PDF, then check page 1 and the bookmarks.'}
+                    </p>
+                    <div className="actions">
+                      {activeExhibits.length === 0 ? (
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => void handleAddFilesClick()}
+                          disabled={isBusy}
+                        >
+                          <Plus size={14} aria-hidden="true" /> Add Files
+                        </button>
+                      ) : missingDeponent ? (
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => document.getElementById('deponent')?.focus()}
+                        >
+                          Add Deponent Name
+                        </button>
+                      ) : unlabelledExhibits.length > 0 ? (
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={focusFirstUnlabelled}
+                        >
+                          Add Missing Label
+                        </button>
+                      ) : exceeds30MbUnsplit ? (
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => handleMatterField('maxPartMb', 30)}
+                        >
+                          Enable 30 MB Split
+                        </button>
+                      ) : unconfirmedRestricted.length > 0 ? (
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => setFilterTab('restricted')}
+                        >
+                          Review Restricted
+                        </button>
+                      ) : counts.duplicates > 0 ? (
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => setFilterTab('duplicates')}
+                        >
+                          Review Duplicates
+                        </button>
+                      ) : statusFlags.length > 0 || lastPdfExported ? (
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => setActiveNav('portal')}
+                        >
+                          {statusFlags.length > 0 ? 'Open Portal Checks' : 'Open Portal & Export'}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() => void runExport('pdf', Boolean(exportFolderHandle))}
+                          disabled={isBusy}
+                        >
+                          <FileDown size={14} aria-hidden="true" /> Export PDF
+                        </button>
+                      )}
                     </div>
                   </div>
-                )}
-              </section>
 
-              <section className="panel">
+                  {statusFlags.length > 0 && (
+                    <div className="status-flags">
+                      {statusFlags.map((flag) => (
+                        <span key={flag} className="badge badge-warn">
+                          <AlertTriangle size={12} aria-hidden="true" /> {flag}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              <section className="panel" aria-label="Matter and backup">
                 <div className="matter-bar">
                   <div className="matter-select-group">
                     <span className="panel-title">Matter:</span>
@@ -2353,75 +2342,76 @@ export function App({
                     >
                       <FolderPlus size={14} /> New Matter
                     </button>
-                    {matters.length > 1 && (
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={() => setConfirmAction('delete-matter')}
-                      >
-                        <Trash2 size={14} /> Delete Matter
-                      </button>
-                    )}
                   </div>
-
                   <div className="actions">
                     <button
                       type="button"
-                      className="btn btn-primary"
-                      onClick={() => {
-                        setArchiveMode('export');
-                        setArchivePassword('');
-                      }}
-                      title="Password-protected full backup including all PDFs/images"
+                      className="btn"
+                      aria-expanded={backupOpen}
+                      aria-controls="backup-options"
+                      onClick={() => setBackupOpen((open) => !open)}
                     >
-                      <Lock size={13} /> Encrypted Backup (.courtready)
+                      <Lock size={14} aria-hidden="true" /> Backup
+                      <ChevronDown size={14} aria-hidden="true" className="disclosure-icon" />
+                    </button>
+                    {exhibits.length > 0 && !lastBackupAt && (
+                      <span className="badge badge-warn">
+                        <AlertTriangle size={12} aria-hidden="true" /> Not backed up
+                      </span>
+                    )}
+                  </div>
+                  <input
+                    ref={archiveInputRef}
+                    type="file"
+                    accept=".courtready"
+                    hidden
+                    onChange={(e) => {
+                      const f = e.target.files?.[0];
+                      e.target.value = '';
+                      if (f) {
+                        setPendingArchiveFile(f);
+                        setArchiveMode('import');
+                        setArchivePassword('');
+                        focusArchivePassword();
+                      }
+                    }}
+                  />
+                  <input
+                    ref={jsonInputRef}
+                    type="file"
+                    accept=".json,application/json"
+                    hidden
+                    onChange={(e) => void handleImportJson(e)}
+                  />
+                </div>
+
+                <div id="backup-options" className="disclosure-body" hidden={!backupOpen}>
+                  <p className="text-muted">
+                    {lastBackupAt
+                      ? `Last backup on this device: ${formatAuDate(lastBackupAt)}.`
+                      : 'No backup saved yet. Your work is only on this device, so keep a copy somewhere safe.'}
+                  </p>
+                  <div className="actions">
+                    <button type="button" className="btn" onClick={startBackup}>
+                      <Lock size={14} aria-hidden="true" /> Save Encrypted Backup
                     </button>
                     <button
                       type="button"
                       className="btn"
                       onClick={() => archiveInputRef.current?.click()}
-                      title="Restore a password-protected .courtready archive"
                     >
-                      Restore Archive
+                      Restore Backup
                     </button>
-                    <input
-                      ref={archiveInputRef}
-                      type="file"
-                      accept=".courtready"
-                      hidden
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        e.target.value = '';
-                        if (f) {
-                          setPendingArchiveFile(f);
-                          setArchiveMode('import');
-                          setArchivePassword('');
-                        }
-                      }}
-                    />
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={handleExportJson}
-                      title="Metadata only"
-                    >
-                      Export JSON
+                    <button type="button" className="btn" onClick={handleExportJson}>
+                      Export Details Only (JSON)
                     </button>
                     <button
                       type="button"
                       className="btn"
                       onClick={() => jsonInputRef.current?.click()}
-                      title="Import matter metadata JSON"
                     >
-                      Import JSON
+                      Import Details (JSON)
                     </button>
-                    <input
-                      ref={jsonInputRef}
-                      type="file"
-                      accept=".json,application/json"
-                      hidden
-                      onChange={(e) => void handleImportJson(e)}
-                    />
                   </div>
                 </div>
 
@@ -2475,369 +2465,6 @@ export function App({
                 )}
               </section>
 
-              <section className="panel">
-                <div className="panel-header">
-                  <h2 className="panel-title">Court, Bundle &amp; Stamp Settings</h2>
-                  <div className="actions">
-                    <input
-                      ref={csvInputRef}
-                      type="file"
-                      accept=".csv,text/csv"
-                      hidden
-                      onChange={(e) => void handleImportAnnexuresCsv(e)}
-                    />
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={handleExportAnnexuresCsv}
-                      disabled={exhibits.length === 0 || isBusy}
-                    >
-                      <FileDown size={14} aria-hidden="true" /> Export CSV
-                    </button>
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => csvInputRef.current?.click()}
-                      disabled={exhibits.length === 0 || isBusy}
-                    >
-                      <Upload size={14} aria-hidden="true" /> Import CSV
-                    </button>
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => void handleAutoRenumber()}
-                      disabled={exhibits.length === 0 || isBusy}
-                    >
-                      <Hash size={14} aria-hidden="true" /> Auto-Renumber
-                    </button>
-                  </div>
-                </div>
-
-                <div className="matter-grid">
-                  <div className="field">
-                    <label htmlFor="courtName">Court</label>
-                    <input
-                      id="courtName"
-                      className="input"
-                      value={matter.courtName}
-                      onChange={(e) => handleMatterField('courtName', e.target.value)}
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="fileNumber">File Number</label>
-                    <input
-                      id="fileNumber"
-                      className="input input-mono"
-                      placeholder="e.g. (P)SYC1234/2026…"
-                      value={matter.fileNumber}
-                      onChange={(e) => handleMatterField('fileNumber', e.target.value)}
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="parties">Parties</label>
-                    <input
-                      id="parties"
-                      className="input"
-                      placeholder="Applicant & Respondent…"
-                      value={matter.parties}
-                      onChange={(e) => handleMatterField('parties', e.target.value)}
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="bundleTitle">Bundle Title</label>
-                    <input
-                      id="bundleTitle"
-                      className="input"
-                      value={matter.bundleTitle}
-                      onChange={(e) => handleMatterField('bundleTitle', e.target.value)}
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="deponent">
-                      Deponent
-                      <HelpTip
-                        label="Deponent"
-                        tip="The person whose sworn or affirmed statement (affidavit) these documents support."
-                      />
-                    </label>
-                    <input
-                      id="deponent"
-                      className="input"
-                      placeholder="Full name…"
-                      value={matter.deponent}
-                      onChange={(e) => handleMatterField('deponent', e.target.value)}
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="bundleDate">Bundle Date</label>
-                    <input
-                      id="bundleDate"
-                      className="input input-mono"
-                      placeholder="YYYY-MM-DD…"
-                      value={matter.bundleDate}
-                      onChange={(e) => handleMatterField('bundleDate', e.target.value)}
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="exhibitPrefix">
-                      Exhibit / Annexure Prefix
-                      <HelpTip
-                        label="Annexure"
-                        tip="A supporting document (like an email or receipt) attached to an affidavit and labelled EX-1, EX-2."
-                      />
-                    </label>
-                    <input
-                      id="exhibitPrefix"
-                      className="input input-mono"
-                      placeholder="EX…"
-                      value={matter.exhibitPrefix}
-                      onChange={(e) => handleMatterField('exhibitPrefix', e.target.value)}
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="numberingStyle">Numbering Style</label>
-                    <select
-                      id="numberingStyle"
-                      className="select"
-                      value={matter.numberingStyle}
-                      onChange={(e) =>
-                        handleMatterField('numberingStyle', e.target.value as NumberingStyle)
-                      }
-                    >
-                      <option value="numeric">{matter.exhibitPrefix || 'EX'}-1, 2, 3…</option>
-                      <option value="alpha">{matter.exhibitPrefix || 'EX'}-A, B, C…</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div className="options-row">
-                  <label className="check-label">
-                    <input
-                      type="checkbox"
-                      checked={matter.includeCoverPage}
-                      onChange={(e) => handleMatterField('includeCoverPage', e.target.checked)}
-                    />
-                    FCFCOA Cover Page
-                  </label>
-                  <label
-                    className="check-label"
-                    title="FCFCOA (Family Law) Rules 2021 Rule 8.15 witness & deponent certificate"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={matter.includeAnnexureCerts}
-                      onChange={(e) =>
-                        handleMatterField('includeAnnexureCerts', e.target.checked)
-                      }
-                    />
-                    Annexure Certificates (Rule 8.15)
-                    <HelpTip
-                      label="Annexure"
-                      tip="A supporting document (like an email or receipt) attached to an affidavit and labelled EX-1, EX-2."
-                    />
-                  </label>
-                  <label
-                    className="inline-control"
-                    data-spotlight="division"
-                    title="FCFCOA Rules 2021 Rule 5.08 interlocutory limits"
-                  >
-                    Division (Rule 5.08):
-                    <HelpTip
-                      label="Which Division am I in?"
-                      tip="Check your court cover sheet or ComCourts file. Most family law matters start in Division 2 (interim affidavits capped at 10 pages / 5 annexures). Complex matters transferred up are Division 1 (25 pages / 10 annexures). Choose Final / Exempt for trial affidavits or when leave/exemptions apply."
-                    />
-                    <select
-                      className="select select-compact"
-                      aria-label="Division (Rule 5.08)"
-                      value={matter.filingDivision}
-                      onChange={(e) =>
-                        handleMatterField('filingDivision', e.target.value as FilingDivision)
-                      }
-                    >
-                      <option value="final">Final / Exempt</option>
-                      <option value="div1">Div 1 (25 pp / 10 annex.)</option>
-                      <option value="div2">Div 2 (10 pp / 5 annex.)</option>
-                    </select>
-                  </label>
-                  <label className="inline-control">
-                    Split Limit:
-                    <select
-                      className="select select-compact"
-                      value={matter.maxPartMb}
-                      onChange={(e) =>
-                        handleMatterField('maxPartMb', Number(e.target.value) as MaxPartMb)
-                      }
-                    >
-                      <option value={0}>No limit</option>
-                      <option value={10}>10 MB</option>
-                      <option value={20}>20 MB</option>
-                      <option value={25}>25 MB</option>
-                      <option value={30}>30 MB</option>
-                    </select>
-                  </label>
-                  <label className="inline-control">
-                    Stamp:
-                    <select
-                      className="select select-compact"
-                      value={matter.stampPosition}
-                      onChange={(e) =>
-                        handleMatterField('stampPosition', e.target.value as StampPosition)
-                      }
-                    >
-                      <option value="top-right">Top-Right</option>
-                      <option value="bottom-right">Bottom-Right</option>
-                    </select>
-                  </label>
-                  <label className="inline-control">
-                    Margin (pt):
-                    <input
-                      type="number"
-                      min={8}
-                      max={72}
-                      className="input input-sm input-mono"
-                      value={matter.stampMargin}
-                      onChange={(e) =>
-                        handleMatterField('stampMargin', Number(e.target.value) || 24)
-                      }
-                    />
-                  </label>
-                  <label className="inline-control">
-                    Font (pt):
-                    <input
-                      type="number"
-                      min={7}
-                      max={14}
-                      className="input input-sm input-mono"
-                      value={matter.stampFontSize}
-                      onChange={(e) =>
-                        handleMatterField('stampFontSize', Number(e.target.value) || 9)
-                      }
-                    />
-                  </label>
-                </div>
-              </section>
-
-              <section className="panel">
-                <div className="panel-header">
-                  <div>
-                    <h2 className="panel-title">Linked Local PC Folder</h2>
-                    <p className="panel-subtitle">
-                      {linkedFolderHandle
-                        ? `Linked: ${linkedFolderHandle.name} (${linkedFiles.length} supported files)`
-                        : 'Browse a local PC folder without uploading and add exhibits in one click.'}
-                    </p>
-                  </div>
-                  <div className="actions">
-                    {fsSupported ? (
-                      <>
-                        {!linkedFolderHandle ? (
-                          <button
-                            type="button"
-                            className="btn btn-primary"
-                            onClick={() => void handleLinkFolder()}
-                          >
-                            <FolderOpen size={14} /> Link Local Folder
-                          </button>
-                        ) : (
-                          <>
-                            <button
-                              type="button"
-                              className="btn"
-                              onClick={() => void handleRescanFolder()}
-                              disabled={scanningFolder}
-                            >
-                              <FolderSync size={14} />{' '}
-                              {linkedFolderPerm !== 'granted'
-                                ? 'Reconnect Folder'
-                                : scanningFolder
-                                  ? 'Scanning…'
-                                  : 'Rescan'}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn"
-                              onClick={() => setLinkedPanelOpen((o) => !o)}
-                            >
-                              {linkedPanelOpen ? 'Hide Files' : `Show Files (${linkedFiles.length})`}
-                            </button>
-                            <button
-                              type="button"
-                              className="btn btn-danger"
-                              onClick={() => void handleUnlinkFolder()}
-                            >
-                              <Unlink size={14} /> Unlink
-                            </button>
-                          </>
-                        )}
-                      </>
-                    ) : (
-                      <span className="badge badge-neutral">
-                        Use Edge/Chrome for Folder Linking (Drag &amp; Drop active)
-                      </span>
-                    )}
-                  </div>
-                </div>
-
-                {linkedFolderHandle && linkedFolderPerm !== 'granted' && (
-                  <div className="info-note">
-                    <AlertTriangle size={14} />
-                    <span>
-                      Browser security paused folder access on reload. Click{' '}
-                      <strong>Reconnect Folder</strong> to re-grant read access to{' '}
-                      <code>{linkedFolderHandle.name}</code>.
-                    </span>
-                  </div>
-                )}
-
-                {linkedFolderHandle && linkedFolderPerm === 'granted' && linkedPanelOpen && (
-                  <div className="linked-files-list">
-                    {linkedFiles.length === 0 ? (
-                      <div className="empty-state" style={{ padding: '14px' }}>
-                        No PDF, PNG, or JPG files found in this folder.
-                      </div>
-                    ) : (
-                      linkedFiles.slice(0, 50).map((lf) => {
-                        const alreadyInBundle = bundledFileNames.has(lf.fileName.toLowerCase());
-                        return (
-                          <div key={lf.key} className="linked-file-row">
-                            <div className="linked-file-info">
-                              <span className="linked-file-name">{lf.relativePath}</span>
-                              <span className="linked-file-meta tabular-nums">
-                                {lf.kind.toUpperCase()} · {formatBytes(lf.sizeBytes)}
-                              </span>
-                            </div>
-                            <div className="actions">
-                              <button
-                                type="button"
-                                className="btn btn-icon"
-                                aria-label={`Preview ${lf.fileName}`}
-                                title={`Preview ${lf.fileName}`}
-                                onClick={() => void handlePreviewLinkedFile(lf)}
-                              >
-                                <Eye size={13} aria-hidden="true" />
-                              </button>
-                              <button
-                                type="button"
-                                className={`btn ${alreadyInBundle ? '' : 'btn-primary'}`}
-                                onClick={() => void handleAddLinkedFileToBundle(lf)}
-                              >
-                                <Plus size={13} /> {alreadyInBundle ? 'Add Again' : 'Add to Bundle'}
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })
-                    )}
-                    {linkedFiles.length > 50 && (
-                      <div className="info-note" style={{ marginTop: 8 }}>
-                        Showing first 50 files. Use the <strong>File Search</strong> tab to search
-                        all {linkedFiles.length} linked files.
-                      </div>
-                    )}
-                  </div>
-                )}
-              </section>
-
               <input
                 ref={fileInputRef}
                 type="file"
@@ -2873,70 +2500,170 @@ export function App({
                   void handleFiles(e.dataTransfer.files);
                 }}
               >
-                <Upload size={20} />
+                <Upload size={20} aria-hidden="true" />
                 <p>
-                  <strong>Drop PDF, PNG, JPG, WEBP, TXT, MD, CSV, or EML files here</strong> or
-                  click to browse.
+                  <strong>{exhibits.length > 0 ? 'Add more files' : 'Add your files'}</strong>: drop
+                  them here or click to browse.
                 </p>
                 <p>
-                  Text/email/WEBP auto-convert to A4 PDFs locally. SHA-256 duplicate check &amp;
-                  restricted-filename guard run in-browser.
+                  PDF, PNG, JPG, WEBP, TXT, MD, CSV or EML. Text, email and WEBP files become PDFs on
+                  this device.
                 </p>
               </div>
 
-              <section className="panel">
-                <div className="filter-toolbar">
-                  <div className="search-box">
-                    <Search size={14} />
-                    <input
-                      ref={searchInputRef}
-                      className="input search-input"
-                      placeholder="Filter exhibits (Ctrl+K)…"
-                      aria-label="Filter exhibits"
-                      data-esc-clears="true"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Escape') {
-                          setSearchQuery('');
-                          e.currentTarget.blur();
-                        }
-                      }}
-                    />
-                  </div>
-
-                  <div className="chip-group" role="tablist" aria-label="Filter by status">
-                    {(
-                      [
-                        ['all', `All (${counts.all})`],
-                        ['included', `Included (${counts.included})`],
-                        ['excluded', `Excluded (${counts.excluded})`],
-                        ['restricted', `Restricted (${counts.restricted})`],
-                        ['duplicates', `Duplicates (${counts.duplicates})`],
-                      ] as Array<[FilterTab, string]>
-                    ).map(([tab, label]) => (
+              {linkedFolderHandle && (
+                <section className="panel">
+                  <div className="panel-header">
+                    <div>
+                      <h2 className="panel-title">Linked Folder</h2>
+                      <p className="panel-subtitle">
+                        {`Linked: ${linkedFolderHandle.name} (${linkedFiles.length} supported files)`}
+                      </p>
+                    </div>
+                    <div className="actions">
                       <button
-                        key={tab}
                         type="button"
-                        role="tab"
-                        aria-selected={filterTab === tab}
-                        className={`chip ${filterTab === tab ? 'active' : ''}`}
-                        onClick={() => setFilterTab(tab)}
+                        className="btn"
+                        onClick={() => void handleRescanFolder()}
+                        disabled={scanningFolder}
                       >
-                        {label}
+                        <FolderSync size={14} />{' '}
+                        {linkedFolderPerm !== 'granted'
+                          ? 'Reconnect Folder'
+                          : scanningFolder
+                            ? 'Scanning…'
+                            : 'Rescan'}
                       </button>
-                    ))}
+                      <button
+                        type="button"
+                        className="btn"
+                        onClick={() => setLinkedPanelOpen((o) => !o)}
+                      >
+                        {linkedPanelOpen ? 'Hide Files' : `Show Files (${linkedFiles.length})`}
+                      </button>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        onClick={() => void handleUnlinkFolder()}
+                      >
+                        <Unlink size={14} /> Unlink
+                      </button>
+                    </div>
                   </div>
+
+                  {linkedFolderPerm !== 'granted' && (
+                    <div className="info-note">
+                      <AlertTriangle size={14} />
+                      <span>
+                        Browser security paused folder access on reload. Click{' '}
+                        <strong>Reconnect Folder</strong> to re-grant read access to{' '}
+                        <code>{linkedFolderHandle.name}</code>.
+                      </span>
+                    </div>
+                  )}
+
+                  {linkedFolderPerm === 'granted' && linkedPanelOpen && (
+                    <div className="linked-files-list">
+                      {linkedFiles.length === 0 ? (
+                        <div className="empty-state" style={{ padding: '14px' }}>
+                          No PDF, PNG, or JPG files found in this folder.
+                        </div>
+                      ) : (
+                        linkedFiles.slice(0, 50).map((lf) => {
+                          const alreadyInBundle = bundledFileNames.has(lf.fileName.toLowerCase());
+                          return (
+                            <div key={lf.key} className="linked-file-row">
+                              <div className="linked-file-info">
+                                <span className="linked-file-name">{lf.relativePath}</span>
+                                <span className="linked-file-meta tabular-nums">
+                                  {lf.kind.toUpperCase()} · {formatBytes(lf.sizeBytes)}
+                                </span>
+                              </div>
+                              <div className="actions">
+                                <button
+                                  type="button"
+                                  className="btn btn-icon"
+                                  aria-label={`Preview ${lf.fileName}`}
+                                  title={`Preview ${lf.fileName}`}
+                                  onClick={() => void handlePreviewLinkedFile(lf)}
+                                >
+                                  <Eye size={13} aria-hidden="true" />
+                                </button>
+                                <button
+                                  type="button"
+                                  className={`btn ${alreadyInBundle ? '' : 'btn-primary'}`}
+                                  onClick={() => void handleAddLinkedFileToBundle(lf)}
+                                >
+                                  <Plus size={13} /> {alreadyInBundle ? 'Add Again' : 'Add to Bundle'}
+                                </button>
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                      {linkedFiles.length > 50 && (
+                        <div className="info-note" style={{ marginTop: 8 }}>
+                          Showing first 50 files. Use the <strong>File Search</strong> tab to search
+                          all {linkedFiles.length} linked files.
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </section>
+              )}
+
+              <section className="panel">
+                <div className="panel-header">
+                  <h2 className="panel-title">Exhibits</h2>
                 </div>
+                {exhibits.length > 0 && (
+                  <div className="filter-toolbar">
+                    <div className="search-box">
+                      <Search size={14} />
+                      <input
+                        ref={searchInputRef}
+                        className="input search-input"
+                        placeholder="Filter exhibits (Ctrl+K)…"
+                        aria-label="Filter exhibits"
+                        data-esc-clears="true"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Escape') {
+                            setSearchQuery('');
+                            e.currentTarget.blur();
+                          }
+                        }}
+                      />
+                    </div>
 
-                <div className="summary-bar">
-                  <div className="summary-stats tabular-nums">
-                    <strong>{activeExhibits.length}</strong> active ({counts.excluded} excluded) ·{' '}
-                    <strong>~{estimatedBundlePages}</strong> total bundle pages ·{' '}
-                    <strong>{formatBytes(totalSizeBytes)}</strong> source total
+                    {visibleFilters.length > 1 && (
+                      <div className="chip-group" role="tablist" aria-label="Filter by status">
+                        {visibleFilters.map(([tab, label]) => (
+                          <button
+                            key={tab}
+                            type="button"
+                            role="tab"
+                            aria-selected={filterTab === tab}
+                            className={`chip ${filterTab === tab ? 'active' : ''}`}
+                            onClick={() => setFilterTab(tab)}
+                          >
+                            {label}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </div>
+                )}
 
-                  {exhibits.length > 0 && (
+                {exhibits.length > 0 && (
+                  <div className="summary-bar">
+                    <div className="summary-stats tabular-nums">
+                      <strong>{activeExhibits.length}</strong> in bundle ·{' '}
+                      <strong>~{estimatedBundlePages}</strong> pages ·{' '}
+                      <strong>{formatBytes(totalActiveBytes)}</strong>
+                    </div>
+
                     <div className="bulk-bar">
                       {counts.restricted > 0 && (
                         <button
@@ -2961,15 +2688,6 @@ export function App({
                       <button
                         type="button"
                         className="btn"
-                        onClick={() => void handleExportChainOfCustody()}
-                        disabled={activeExhibits.length === 0 || isBusy}
-                        title="Export SHA-256 Chain of Custody Certificate PDF"
-                      >
-                        <ShieldCheck size={14} /> Chain of Custody PDF
-                      </button>
-                      <button
-                        type="button"
-                        className="btn"
                         onClick={() => void handleSortByDate()}
                         disabled={isBusy}
                       >
@@ -2985,17 +2703,9 @@ export function App({
                           Clear Excluded
                         </button>
                       )}
-                      <button
-                        type="button"
-                        className="btn btn-danger"
-                        onClick={() => setConfirmAction('clear-all')}
-                        disabled={isBusy}
-                      >
-                        <Trash2 size={14} /> Clear All
-                      </button>
                     </div>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 {isSampleMode && exhibits.length > 0 && (
                   <div className="banner banner-warn" role="status" style={{ marginBottom: 10 }}>
@@ -3005,7 +2715,7 @@ export function App({
                     </span>
                     <button
                       type="button"
-                      className="btn btn-primary"
+                      className="btn"
                       onClick={() => void handleClearSampleBundle()}
                       disabled={isBusy}
                     >
@@ -3019,8 +2729,7 @@ export function App({
                 ) : exhibits.length === 0 ? (
                   <div className="empty-state">
                     <p style={{ margin: '0 0 10px' }}>
-                      No exhibits in this matter yet. Drop PDF or image files above or add from
-                      your linked folder.
+                      No exhibits in this matter yet. Files you add will appear here.
                     </p>
                     <div className="actions" style={{ justifyContent: 'center' }}>
                       <button
@@ -3047,13 +2756,13 @@ export function App({
                     <table className="exhibit-table">
                       <thead>
                         <tr>
-                          <th style={{ width: '5.75rem' }}>Order</th>
+                          <th style={{ width: '2rem' }} aria-label="Drag to reorder" />
                           <th style={{ width: '6.75rem' }}>Code</th>
                           <th style={{ width: '8.25rem' }}>Date</th>
                           <th>Description &amp; Source File</th>
                           <th style={{ width: '5.75rem' }}>Pages</th>
                           <th style={{ width: '4.625rem' }}>Exclude</th>
-                          <th style={{ width: '8.25rem' }}>Actions</th>
+                          <th style={{ width: '10rem' }}>Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -3096,31 +2805,12 @@ export function App({
                                   >
                                     <GripVertical size={14} />
                                   </span>
-                                  <button
-                                    type="button"
-                                    className="btn btn-icon"
-                                    aria-label={`Move ${item.code || item.fileName} up`}
-                                    title="Move up"
-                                    disabled={idx === 0 || isBusy}
-                                    onClick={() => void applyReorder(idx, idx - 1)}
-                                  >
-                                    <ArrowUp size={12} aria-hidden="true" />
-                                  </button>
-                                  <button
-                                    type="button"
-                                    className="btn btn-icon"
-                                    aria-label={`Move ${item.code || item.fileName} down`}
-                                    title="Move down"
-                                    disabled={idx === exhibits.length - 1 || isBusy}
-                                    onClick={() => void applyReorder(idx, idx + 1)}
-                                  >
-                                    <ArrowDown size={12} aria-hidden="true" />
-                                  </button>
                                 </div>
                               </td>
                               <td className="cell-code" data-label="Code">
                                 <input
                                   className="input input-mono"
+                                  id={`exhibit-code-${item.id}`}
                                   aria-label={`Exhibit code for ${item.fileName}`}
                                   value={item.code}
                                   onChange={(e) => handleEditField(item.id, 'code', e.target.value)}
@@ -3138,6 +2828,7 @@ export function App({
                               <td className="cell-desc" data-label="Description">
                                 <input
                                   className="input"
+                                  id={`exhibit-description-${item.id}`}
                                   aria-label={`Description for ${item.fileName}`}
                                   value={item.description}
                                   onChange={(e) =>
@@ -3214,24 +2905,61 @@ export function App({
                                   <button
                                     type="button"
                                     className="btn btn-icon"
+                                    id={`row-more-btn-${item.id}`}
+                                    aria-label={`More actions for ${item.code || item.fileName}`}
+                                    title="More actions"
+                                    aria-expanded={openRowId === item.id}
+                                    aria-controls={`row-more-${item.id}`}
+                                    onClick={() =>
+                                      setOpenRowId((id) => (id === item.id ? null : item.id))
+                                    }
+                                  >
+                                    <MoreHorizontal size={13} aria-hidden="true" />
+                                    <span>More</span>
+                                  </button>
+                                </div>
+                                <div
+                                  id={`row-more-${item.id}`}
+                                  className="row-more"
+                                  hidden={openRowId !== item.id}
+                                >
+                                  <button
+                                    type="button"
+                                    className="btn"
+                                    aria-label={`Move ${item.code || item.fileName} up`}
+                                    disabled={idx === 0 || isBusy}
+                                    onClick={() => handleMoveExhibit(item.id, idx, idx - 1)}
+                                  >
+                                    <ArrowUp size={13} aria-hidden="true" /> Move up
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn"
+                                    aria-label={`Move ${item.code || item.fileName} down`}
+                                    disabled={idx === exhibits.length - 1 || isBusy}
+                                    onClick={() => handleMoveExhibit(item.id, idx, idx + 1)}
+                                  >
+                                    <ArrowDown size={13} aria-hidden="true" /> Move down
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn"
                                     aria-label={`Integrity and Harman Guard for ${item.code}`}
-                                    title={`Integrity & Harman Guard (${item.code})`}
                                     disabled={isBusy}
                                     onClick={() => setIntegrityExhibit(item)}
                                   >
                                     <ShieldCheck size={13} aria-hidden="true" />
-                                    <span className="card-only">Integrity</span>
+                                    Integrity
                                   </button>
                                   <button
                                     type="button"
-                                    className="btn btn-icon btn-danger"
+                                    className="btn btn-danger"
                                     aria-label={`Remove ${item.fileName}`}
-                                    title={`Remove ${item.fileName}`}
                                     disabled={isBusy}
                                     onClick={() => void handleDelete(item.id)}
                                   >
                                     <Trash2 size={13} aria-hidden="true" />
-                                    <span className="card-only">Remove</span>
+                                    Remove
                                   </button>
                                 </div>
                               </td>
@@ -3242,6 +2970,330 @@ export function App({
                     </table>
                   </div>
                 )}
+              </section>
+
+              <section className="panel">
+                <div className="panel-header">
+                  <h2 className="panel-title">Case Details</h2>
+                </div>
+                <div className="matter-grid case-grid">
+                  <div className="field">
+                    <label htmlFor="deponent">
+                      Deponent
+                      <HelpTip
+                        label="Deponent"
+                        tip="The person whose sworn or affirmed statement (affidavit) these documents support."
+                      />
+                    </label>
+                    <input
+                      id="deponent"
+                      className="input"
+                      placeholder="Full name…"
+                      value={matter.deponent}
+                      onChange={(e) => handleMatterField('deponent', e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="fileNumber">File Number</label>
+                    <input
+                      id="fileNumber"
+                      className="input input-mono"
+                      placeholder="e.g. (P)SYC1234/2026…"
+                      value={matter.fileNumber}
+                      onChange={(e) => handleMatterField('fileNumber', e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="parties">Parties</label>
+                    <input
+                      id="parties"
+                      className="input"
+                      placeholder="Applicant & Respondent…"
+                      value={matter.parties}
+                      onChange={(e) => handleMatterField('parties', e.target.value)}
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="courtName">Court</label>
+                    <input
+                      id="courtName"
+                      className="input"
+                      value={matter.courtName}
+                      onChange={(e) => handleMatterField('courtName', e.target.value)}
+                    />
+                  </div>
+                  <div className="field" data-spotlight="division">
+                    <label htmlFor="filingDivision">
+                      Division (Rule 5.08)
+                      <HelpTip
+                        label="Which Division am I in?"
+                        tip="Check your court cover sheet or ComCourts file. Most family law matters start in Division 2 (interim affidavits capped at 10 pages / 5 annexures). Complex matters transferred up are Division 1 (25 pages / 10 annexures). Choose Final / Exempt for trial affidavits or when leave/exemptions apply."
+                      />
+                    </label>
+                    <select
+                      id="filingDivision"
+                      className="select"
+                      value={matter.filingDivision}
+                      onChange={(e) =>
+                        handleMatterField('filingDivision', e.target.value as FilingDivision)
+                      }
+                    >
+                      <option value="final">Final / Exempt</option>
+                      <option value="div1">Div 1 (25 pp / 10 annex.)</option>
+                      <option value="div2">Div 2 (10 pp / 5 annex.)</option>
+                    </select>
+                  </div>
+                </div>
+              </section>
+
+              <section className="panel">
+                <h2 className="disclosure-heading">
+                  <button
+                    type="button"
+                    className="disclosure-btn"
+                    aria-expanded={moreOptionsOpen}
+                    aria-controls="more-options"
+                    onClick={toggleMoreOptions}
+                  >
+                    <span>
+                      <span className="panel-title">More Options</span>
+                      <span className="disclosure-summary">
+                        {matter.includeCoverPage ? 'Cover page on' : 'No cover page'} ·{' '}
+                        {matter.includeAnnexureCerts ? 'Certificates on' : 'No certificates'} ·{' '}
+                        {matter.maxPartMb > 0
+                          ? `Split at ${matter.maxPartMb} MB`
+                          : 'No file splitting'}
+                      </span>
+                    </span>
+                    <ChevronDown size={18} aria-hidden="true" className="disclosure-icon" />
+                  </button>
+                </h2>
+
+                <div id="more-options" className="disclosure-body" hidden={!moreOptionsOpen}>
+                  <h3 className="option-heading">Title and numbering</h3>
+                  <div className="matter-grid">
+                    <div className="field">
+                      <label htmlFor="bundleTitle">Bundle Title</label>
+                      <input
+                        id="bundleTitle"
+                        className="input"
+                        value={matter.bundleTitle}
+                        onChange={(e) => handleMatterField('bundleTitle', e.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="bundleDate">Bundle Date</label>
+                      <input
+                        id="bundleDate"
+                        className="input input-mono"
+                        placeholder="YYYY-MM-DD…"
+                        value={matter.bundleDate}
+                        onChange={(e) => handleMatterField('bundleDate', e.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="exhibitPrefix">
+                        Exhibit / Annexure Prefix
+                        <HelpTip
+                          label="Annexure"
+                          tip="A supporting document (like an email or receipt) attached to an affidavit and labelled EX-1, EX-2."
+                        />
+                      </label>
+                      <input
+                        id="exhibitPrefix"
+                        className="input input-mono"
+                        placeholder="EX…"
+                        value={matter.exhibitPrefix}
+                        onChange={(e) => handleMatterField('exhibitPrefix', e.target.value)}
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="numberingStyle">Numbering Style</label>
+                      <select
+                        id="numberingStyle"
+                        className="select"
+                        value={matter.numberingStyle}
+                        onChange={(e) =>
+                          handleMatterField('numberingStyle', e.target.value as NumberingStyle)
+                        }
+                      >
+                        <option value="numeric">{matter.exhibitPrefix || 'EX'}-1, 2, 3…</option>
+                        <option value="alpha">{matter.exhibitPrefix || 'EX'}-A, B, C…</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <h3 className="option-heading">PDF pages and stamps</h3>
+                  <div className="options-row">
+                    <label className="check-label">
+                      <input
+                        type="checkbox"
+                        checked={matter.includeCoverPage}
+                        onChange={(e) => handleMatterField('includeCoverPage', e.target.checked)}
+                      />
+                      FCFCOA Cover Page
+                    </label>
+                    <label
+                      className="check-label"
+                      title="FCFCOA (Family Law) Rules 2021 Rule 8.15 witness & deponent certificate"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={matter.includeAnnexureCerts}
+                        onChange={(e) =>
+                          handleMatterField('includeAnnexureCerts', e.target.checked)
+                        }
+                      />
+                      Annexure Certificates (Rule 8.15)
+                      <HelpTip
+                        label="Annexure"
+                        tip="A supporting document (like an email or receipt) attached to an affidavit and labelled EX-1, EX-2."
+                      />
+                    </label>
+                    <label className="inline-control">
+                      Split Limit:
+                      <select
+                        className="select select-compact"
+                        value={matter.maxPartMb}
+                        onChange={(e) =>
+                          handleMatterField('maxPartMb', Number(e.target.value) as MaxPartMb)
+                        }
+                      >
+                        <option value={0}>No limit</option>
+                        <option value={10}>10 MB</option>
+                        <option value={20}>20 MB</option>
+                        <option value={25}>25 MB</option>
+                        <option value={30}>30 MB</option>
+                      </select>
+                    </label>
+                    <label className="inline-control">
+                      Stamp:
+                      <select
+                        className="select select-compact"
+                        value={matter.stampPosition}
+                        onChange={(e) =>
+                          handleMatterField('stampPosition', e.target.value as StampPosition)
+                        }
+                      >
+                        <option value="top-right">Top-Right</option>
+                        <option value="bottom-right">Bottom-Right</option>
+                      </select>
+                    </label>
+                    <label className="inline-control">
+                      Margin (pt):
+                      <input
+                        type="number"
+                        min={8}
+                        max={72}
+                        className="input input-sm input-mono"
+                        value={matter.stampMargin}
+                        onChange={(e) =>
+                          handleMatterField('stampMargin', Number(e.target.value) || 24)
+                        }
+                      />
+                    </label>
+                    <label className="inline-control">
+                      Font (pt):
+                      <input
+                        type="number"
+                        min={7}
+                        max={14}
+                        className="input input-sm input-mono"
+                        value={matter.stampFontSize}
+                        onChange={(e) =>
+                          handleMatterField('stampFontSize', Number(e.target.value) || 9)
+                        }
+                      />
+                    </label>
+                  </div>
+
+                  <h3 className="option-heading">Exhibit list tools</h3>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => void handleAutoRenumber()}
+                      disabled={exhibits.length === 0 || isBusy}
+                    >
+                      <Hash size={14} aria-hidden="true" /> Auto-Renumber
+                    </button>
+                    <input
+                      ref={csvInputRef}
+                      type="file"
+                      accept=".csv,text/csv"
+                      hidden
+                      onChange={(e) => void handleImportAnnexuresCsv(e)}
+                    />
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={handleExportAnnexuresCsv}
+                      disabled={exhibits.length === 0 || isBusy}
+                    >
+                      <FileDown size={14} aria-hidden="true" /> Export CSV
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => csvInputRef.current?.click()}
+                      disabled={exhibits.length === 0 || isBusy}
+                    >
+                      <Upload size={14} aria-hidden="true" /> Import CSV
+                    </button>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => void handleExportChainOfCustody()}
+                      disabled={activeExhibits.length === 0 || isBusy}
+                      title="Export SHA-256 Chain of Custody Certificate PDF"
+                    >
+                      <ShieldCheck size={14} /> Chain of Custody PDF
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-danger"
+                      onClick={() => setConfirmAction('clear-all')}
+                      disabled={exhibits.length === 0 || isBusy}
+                    >
+                      <Trash2 size={14} /> Clear All
+                    </button>
+                  </div>
+
+                  {!linkedFolderHandle && (
+                    <>
+                      <h3 className="option-heading">Folder on this computer</h3>
+                      <div className="actions">
+                        {fsSupported ? (
+                          <button
+                            type="button"
+                            className="btn"
+                            onClick={() => void handleLinkFolder()}
+                          >
+                            <FolderOpen size={14} aria-hidden="true" /> Link Local Folder
+                          </button>
+                        ) : (
+                          <span className="text-muted">
+                            Linking a folder needs Edge or Chrome on a computer. You can still add
+                            files above.
+                          </span>
+                        )}
+                      </div>
+                    </>
+                  )}
+
+                  {matters.length > 1 && (
+                    <>
+                      <h3 className="option-heading">This matter</h3>
+                      <button
+                        type="button"
+                        className="btn btn-danger"
+                        onClick={() => setConfirmAction('delete-matter')}
+                      >
+                        <Trash2 size={14} aria-hidden="true" /> Delete Matter
+                      </button>
+                    </>
+                  )}
+                </div>
               </section>
             </div>
           )}
@@ -3413,9 +3465,7 @@ export function App({
             label: 'Save a backup first',
             onClick: () => {
               setConfirmAction(null);
-              setArchivePassword('');
-              setArchiveMode('export');
-              window.setTimeout(() => document.getElementById('archivePassword')?.focus(), 0);
+              startBackup();
             },
           }}
         >
@@ -3442,9 +3492,9 @@ export function App({
           (uiMode === 'simple'
             ? [
                 ['bundle', 'Bundle', Layers],
+                ['reminders', 'Reminders', Bell],
                 ['law', 'Law', BookOpen],
                 ['portal', 'Portal', Send],
-                ['about', 'About', Heart],
               ]
             : [
                 ['bundle', 'Bundle', Layers],

@@ -36,7 +36,7 @@ const GUIDE_CONTENT: Record<
   portal: {
     message: 'Getting ready for the Commonwealth Courts Portal?',
     steps: [
-      'Set Split Limit to 30 MB (or 20–25 MB) so no single PDF exceeds the Portal cap.',
+      'On Bundle & Exhibits, open More Options and set Split Limit to 30 MB (or 20–25 MB) so no single PDF exceeds the Portal cap.',
       'Click "Fix & / \'" if any filename has ampersands or apostrophes.',
       'Upload 00_Index.pdf first, then Part_1, Part_2 in sequence.',
     ],
@@ -73,13 +73,17 @@ export function SmartHelper({
 
     el.classList.add('spotlight-ring');
     el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    const rafId = window.requestAnimationFrame(() => {
+    const updatePosition = () => {
       const rect = el.getBoundingClientRect();
       setTooltipPos({
         top: Math.max(12, rect.top - 38),
         left: Math.min(window.innerWidth - 240, Math.max(12, rect.left)),
       });
-    });
+    };
+    const rafId = window.requestAnimationFrame(updatePosition);
+    // The smooth scroll is still moving after the first measurement
+    window.addEventListener('scroll', updatePosition, { capture: true, passive: true });
+    window.addEventListener('resize', updatePosition);
 
     const handleClear = () => {
       setTooltipPos(null);
@@ -94,6 +98,8 @@ export function SmartHelper({
       window.cancelAnimationFrame(rafId);
       window.clearTimeout(timer);
       window.removeEventListener('pointerdown', handleClear);
+      window.removeEventListener('scroll', updatePosition, { capture: true });
+      window.removeEventListener('resize', updatePosition);
       el.classList.remove('spotlight-ring');
     };
   }, [spotlight, onSetSpotlight]);

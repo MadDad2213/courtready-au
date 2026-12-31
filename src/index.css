@@ -329,6 +329,11 @@ button {
   border-color: rgba(148, 163, 184, 0.5);
 }
 
+.theme-toggle-btn[aria-current='page'] {
+  border-color: var(--accent);
+  background: rgba(217, 119, 54, 0.2);
+}
+
 .privacy-pill {
   display: flex;
   align-items: center;
@@ -623,6 +628,10 @@ button {
   .matter-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+.case-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
 }
 
 .options-row {
@@ -1777,50 +1786,6 @@ tr.row-drag-over {
   background: #991B1B;
 }
 
-.ready-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-}
-
-.ready-step {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-radius: 7px;
-  font-size: 0.78125rem;
-  font-weight: 600;
-  color: var(--text-muted);
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-}
-
-.ready-step.done {
-  color: var(--ok);
-  background: var(--ok-soft);
-  border-color: rgba(21, 128, 61, 0.25);
-}
-
-.ready-step.warn {
-  color: var(--warn);
-  background: var(--warn-soft);
-  border-color: rgba(180, 83, 9, 0.28);
-}
-
-.ready-step-btn {
-  cursor: pointer;
-}
-
-.ready-step-btn:hover {
-  filter: brightness(0.97);
-}
-
 .spotlight-tooltip {
   position: fixed;
   z-index: 49;
@@ -2200,7 +2165,7 @@ tr.row-drag-over {
   white-space: nowrap;
 }
 
-/* Compact "Where You're At & Next Step" status card */
+/* Next Step card */
 .status-card {
   background: var(--surface);
   color: var(--text);
@@ -2223,32 +2188,11 @@ tr.row-drag-over {
   gap: 10px;
 }
 
-.status-card-snap {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-  font-size: 0.84375rem;
-}
-
-.status-card-title {
-  font-weight: 700;
-  color: var(--heading);
-}
-
-.status-card-body {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
 .status-flags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
+  margin-top: 10px;
 }
 
 .status-next-row {
@@ -2257,11 +2201,12 @@ tr.row-drag-over {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  background: var(--surface-alt);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 9px 12px;
-  font-size: 0.84375rem;
+  margin-top: 6px;
+}
+
+.status-next-row p {
+  flex: 1 1 18rem;
+  margin: 0;
 }
 
 /* Quick Exit in the top bar while the sidebar is a closed drawer */
@@ -2340,6 +2285,87 @@ tr.row-drag-over {
   gap: 12px;
 }
 
+/* Show/hide sections: Backup, More Options and exhibit row actions */
+.disclosure-heading {
+  margin: 0;
+}
+
+.disclosure-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.disclosure-btn:focus-visible {
+  outline: 2px solid var(--accent-text);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.disclosure-summary {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--text-muted);
+}
+
+.disclosure-icon {
+  flex-shrink: 0;
+  transition: transform 0.15s;
+}
+
+[aria-expanded='true'] > .disclosure-icon {
+  transform: rotate(180deg);
+}
+
+.disclosure-body {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.disclosure-body > p {
+  margin: 0 0 10px;
+  font-size: 0.84375rem;
+}
+
+.disclosure-body .options-row {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.option-heading {
+  margin: 20px 0 8px;
+  font-size: 0.875rem;
+  color: var(--heading);
+}
+
+.option-heading:first-child {
+  margin-top: 0;
+}
+
+.row-more {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.disclosure-body[hidden],
+.row-more[hidden] {
+  display: none;
+}
+
 /* Exhibit rows and top bar: wide layout */
 .row-order {
   display: flex;
@@ -2385,7 +2411,6 @@ tr.row-drag-over {
   .theme-toggle-btn,
   .sidebar-mode-btn,
   .app-quick-exit-btn,
-  .ready-step-btn,
   .faq-trigger,
   .check-label,
   button.check-row,
@@ -2611,6 +2636,20 @@ tr.row-drag-over {
     padding: 4px 2px;
   }
 
+  /* New Matter and Backup share a row */
+  .matter-bar {
+    justify-content: flex-start;
+  }
+
+  .matter-select-group,
+  .matter-bar > .actions {
+    display: contents;
+  }
+
+  .matter-select-group .select {
+    flex: 1 1 60%;
+  }
+
   /* Exhibits as cards */
   .exhibit-table,
   .exhibit-table tbody {
@@ -2657,11 +2696,11 @@ tr.row-drag-over {
   }
 
   .exhibit-table .cell-order {
-    grid-area: 1 / 1;
+    display: none;
   }
 
   .exhibit-table .cell-pages {
-    grid-area: 1 / 2 / 2 / 4;
+    grid-area: 1 / 1 / 2 / 4;
     align-self: center;
   }
 
@@ -2693,7 +2732,13 @@ tr.row-drag-over {
 
   .exhibit-table .row-actions {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .exhibit-table .row-more:not([hidden]) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 6px;
   }
 
