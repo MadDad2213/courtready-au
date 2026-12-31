@@ -848,7 +848,7 @@ export async function buildBundleExport(
   const warnings: string[] = [];
 
   if (matter.maxPartMb === 0) {
-    onProgress?.(10, 'Calculating index pagination...');
+    onProgress?.(10, 'Calculating index pagination…');
     const prelimRows = computeIndexRows(
       active,
       active.map(() => 'Part 1'),
@@ -886,7 +886,7 @@ export async function buildBundleExport(
 
     for (let i = 0; i < active.length; i++) {
       const ex = active[i];
-      onProgress?.(20 + Math.round(((i + 1) / active.length) * 65), `Merging ${ex.code}...`);
+      onProgress?.(20 + Math.round(((i + 1) / active.length) * 65), `Merging ${ex.code}…`);
       let firstPageForEx: PDFPage | null = null;
       if (matter.includeAnnexureCerts) {
         const certPage = await appendAnnexureCertificate(merged, matter, ex);
@@ -916,7 +916,7 @@ export async function buildBundleExport(
       }
     }
 
-    onProgress?.(90, 'Stamping headers, bookmarks, and page numbers...');
+    onProgress?.(90, 'Stamping headers, bookmarks, and page numbers…');
     const font = await merged.embedFont(StandardFonts.Helvetica);
     const bold = await merged.embedFont(StandardFonts.HelveticaBold);
     const totalPages = merged.getPageCount();
@@ -948,7 +948,7 @@ export async function buildBundleExport(
 
   for (let i = 0; i < active.length; i++) {
     const ex = active[i];
-    onProgress?.(10 + Math.round(((i + 1) / active.length) * 30), `Checking ${ex.code} size...`);
+    onProgress?.(10 + Math.round(((i + 1) / active.length) * 30), `Checking ${ex.code} size…`);
     const singleSlice: ExhibitSlice = {
       exhibit: ex,
       exhibitIndex: i,
@@ -1083,7 +1083,7 @@ export async function buildBundleZip(
 
   const zip = new JSZip();
   const warnings: string[] = [];
-  onProgress?.(10, 'Generating 00_Index.pdf...');
+  onProgress?.(10, 'Generating 00_Index.pdf…');
   const rows = computeIndexRows(
     active,
     active.map(() => 'Part 1'),
@@ -1097,7 +1097,7 @@ export async function buildBundleZip(
 
   for (let i = 0; i < active.length; i++) {
     const ex = active[i];
-    onProgress?.(20 + Math.round(((i + 1) / active.length) * 70), `Stamping ${ex.code}...`);
+    onProgress?.(20 + Math.round(((i + 1) / active.length) * 70), `Stamping ${ex.code}…`);
 
     const safeCode = (ex.code || `EX-${i + 1}`).replace(/[^a-zA-Z0-9_-]/g, '_');
     const safeName = ex.fileName.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_');
@@ -1146,7 +1146,7 @@ export async function buildBundleZip(
     }
   }
 
-  onProgress?.(95, 'Compressing ZIP...');
+  onProgress?.(95, 'Compressing ZIP…');
   const blob = await zip.generateAsync({ type: 'blob' });
   onProgress?.(100, 'Done');
   return { blob, warnings };

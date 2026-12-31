@@ -175,7 +175,6 @@ export function ProgramsDirectoryPage() {
       <SiteHeader
         subtitle="Court Programs & Courses"
         activeRoute="programs"
-        showQuickExit
       />
 
       <main id="main-content" tabIndex={-1} className="site-section">

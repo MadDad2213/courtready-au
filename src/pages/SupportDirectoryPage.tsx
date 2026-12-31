@@ -65,7 +65,6 @@ export function SupportDirectoryPage() {
       <SiteHeader
         subtitle="Crisis & Support Directory"
         activeRoute="support"
-        showQuickExit
       />
 
       <main id="main-content" tabIndex={-1} className="site-section">

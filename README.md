@@ -2,8 +2,7 @@
 
 A free, offline-first **Australian family law court bundle and annexure builder** designed to run 100% on your own device with zero uploads.
 
-> **Live App (Placeholder):** `https://YOUR-DOMAIN.pages.dev/`  
-> *(Replace `YOUR-DOMAIN.pages.dev` with your live Cloudflare Pages URL after deploying, and update `public/robots.txt`, `public/sitemap.xml`, and `index.html`.)*
+> **Live App:** <https://courtready-au.pages.dev/>
 
 ---
 
@@ -53,11 +52,11 @@ npm run preview  # Preview the production build locally
 
 ## Deploying to Cloudflare Pages
 
-1. Push this repository to GitHub.
-2. Create a new **Cloudflare Pages** project connected to the repository:
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-3. After your first deploy, replace `YOUR-DOMAIN.pages.dev` with your live URL in:
+Every push to `main` builds and publishes the site through `.github/workflows/cloudflare-pages.yml`. To set it up:
+
+1. Create a **Cloudflare Pages** project named `courtready-au` using **Direct Upload**, with `main` as the production branch (enter `main` if Wrangler asks). Do not also connect it to the GitHub repository, or each push would deploy twice.
+2. Add `CLOUDFLARE_API_TOKEN` (with Cloudflare Pages edit permission) and `CLOUDFLARE_ACCOUNT_ID` as GitHub Actions repository secrets.
+3. If the site moves to a differently named Pages project, change `--project-name` in `.github/workflows/cloudflare-pages.yml`. For any new address, replace `courtready-au.pages.dev` in:
    - `index.html`
    - `public/robots.txt`
    - `public/sitemap.xml`

@@ -33,8 +33,10 @@ Defined in `src/index.css` (`:root` / `[data-theme='light']` and `[data-theme='d
 
 | Token | Light | Dark | Usage |
 | :--- | :--- | :--- | :--- |
-| `--accent` / `--gold` | `#D97736` | `#D97736` | Primary accent, active indicators, focus rings |
-| `--accent-hover` | `#C26528` | `#E58749` | Hover accent |
+| `--accent` | `#D97736` | `#D97736` | Decoration only: borders, dots, progress bars, icons. Never text, or a fill behind white text (3.16:1) |
+| `--accent-fill` / `--accent-fill-hover` | `#B45309` / `#92400E` | `#B45309` / `#92400E` | Fills behind white text: primary buttons, active tab, step numbers |
+| `--accent-text` / `--accent-text-hover` | `#9A3412` / `#7C2D12` | `#FDBA74` / `#FED7AA` | Links, active chips, help titles, focus rings. Always `#FDBA74` on navy chrome |
+| `--control-border` | `#7A8392` | `#8296BD` | Input and select borders (at least 3:1) |
 | `--accent-soft` / `--gold-soft` | `#FDF1E8` | `rgba(217, 119, 54, 0.2)` | Soft accent tint |
 | `--danger` | `#B91C1C` | `#F87171` | Errors, destructive actions, restricted warnings |
 | `--danger-soft` | `#FEF2F2` | `rgba(248, 113, 113, 0.16)` | Error banner/badge background |
@@ -65,7 +67,7 @@ Defined in `src/index.css` (`:root` / `[data-theme='light']` and `[data-theme='d
 
 - **Sans stack (`--sans`):** `system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif`
 - **Mono stack (`--mono`):** `ui-monospace, SFMono-Regular, Menlo, Consolas, monospace` (file names, exhibit codes, dates, amounts, stat values)
-- **Base body:** `15px`, `line-height: 1.5` (`[data-font='large'] body` scales to `17px`)
+- **Base body:** `0.9375rem` (15px), `line-height: 1.5`; write every font size in `rem` (or `em`), never `px`. `[data-font='large']` sets the root to `125%`, which scales all text
 - **Headings:** `text-wrap: balance`; tight negative tracking (`-0.015em` to `-0.02em`)
 - **Numbers:** `.tabular-nums` (`font-variant-numeric: tabular-nums`) for counts, page ranges, phone numbers, dates, and currency (`Intl.NumberFormat('en-AU', { style: 'currency', currency: 'AUD' })`)
 - **Copy conventions:** Typographic ellipsis `…` for loading states and placeholders; `en-AU` locale formatting (`Intl.DateTimeFormat('en-AU', ...)`).
@@ -75,6 +77,7 @@ Defined in `src/index.css` (`:root` / `[data-theme='light']` and `[data-theme='d
 - **App shell:** Sticky left sidebar (`264px`) collapsing to drawer at `<= 960px`; sticky topbar; centered `.workspace-content` (`max-width: 1240px`, `padding: 24px 22px 48px`).
 - **Public site shell:** Centered `.site-container` (`max-width: 1080px`, `padding: 0 24px`, `16px` at `<= 680px`); sections `48px` vertical padding.
 - **Mobile bottom nav:** Shown at `<= 720px` with `env(safe-area-inset-bottom, 0px)` padding and `overflow-x: hidden`.
+- **Phone layout (`<= 720px`):** Two-row topbar (secondary actions sit under `More` from `<= 960px`); exhibit table rows become labelled cards; toasts and hints sit above the bottom nav.
 - **Breakpoints:** `1020px` (4 -> 2 col matter grid), `960px` (sidebar drawer), `900px` (law/tool grids -> 1/2 col), `820px` (site grids -> 1 col), `720px` (mobile bottom nav), `680px` (stacked site header).
 - **Border radius:** `4px` badges, `6px` buttons/inputs/rows, `8px` banners/public buttons/notes, `10px` panels/cards, `12px` modals, `999px` pills/chips.
 - **Shadow (`--shadow-sm`):**
@@ -84,13 +87,15 @@ Defined in `src/index.css` (`:root` / `[data-theme='light']` and `[data-theme='d
 ## 5. Components & Interaction Rules
 
 - **Buttons:** `.btn` (`btn-primary`, `btn-danger`, `btn-icon`, `btn-pinned`) in `/app`; `.site-btn` (`min-height: 44px`) on public pages. `touch-action: manipulation` on interactive controls.
+- **Touch targets:** At `<= 960px` or `pointer: coarse`, `/app` controls are at least 44px (links inside sentences exempt) and fields use at least 16px text. Wider mouse layouts stay compact.
 - **Panels & Cards:** `.panel` (app) and `.site-card` (public) with `1px solid var(--border)` and `--shadow-sm`.
 - **Badges:** `.badge` (`ok`, `danger`, `warn`, `accent`, `neutral`) using paired soft background and semantic foreground.
 - **Forms:** `.input` and `.select` with `--surface-alt` background and explicit foreground color for Windows dark mode. Every control has a `<label>` or `aria-label`.
 - **Modals & Drawers:** `.modal-backdrop` / `.modal-card` with `overscroll-behavior: contain`; close icon buttons carry `aria-label="Close"`.
+- **Quick Exit in dialogs:** Any dialog that covers the page includes `<DialogQuickExit />` in its header (shown on touch and narrow layouts). Confirmations start focus on Cancel.
 - **Icon-only buttons:** Must carry explicit `aria-label` and `aria-hidden="true"` on child Lucide icons.
 - **Focus States:**
-  - App: `outline: 2px solid var(--accent); outline-offset: 1px` on `:focus-visible` (inputs, selects, buttons, `.helptip-btn`).
+  - App: `outline: 2px solid var(--accent-text); outline-offset: 1px` on `:focus-visible` (inputs, selects, buttons, `.helptip-btn`).
   - Public site: `outline: 3px solid var(--site-accent-text); outline-offset: 2px` (`#FDBA74` on navy header/hero/footer).
 - **Skip Link & Scroll Offset:** `.site-skip-link` targets `#main-content`; `scroll-padding-top: 88px` on `html`, `scroll-margin-top: 88px` (app) and `84px` (public site) on anchored controls/sections.
 - **Motion:** Transitions list explicit properties (never `transition: all`). Both `src/index.css` and `src/site/site.css` disable animations/transitions under `@media (prefers-reduced-motion: reduce)`.

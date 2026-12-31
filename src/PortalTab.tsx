@@ -13,6 +13,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { HelpTip } from './HelpTip';
+import { formatAuTimestamp } from './auDate';
 import { isFileSystemAccessSupported } from './fileSystem';
 import {
   buildExpectedPortalParts,
@@ -177,8 +178,8 @@ export function PortalTab({
                   onChange={() => togglePreUploadCheck(item.id)}
                 />
                 <div>
-                  <div style={{ fontWeight: 600, fontSize: 13.5 }}>{item.label}</div>
-                  <div className="text-muted" style={{ fontSize: 12.5 }}>
+                  <div style={{ fontWeight: 600, fontSize: '0.84375rem' }}>{item.label}</div>
+                  <div className="text-muted" style={{ fontSize: '0.78125rem' }}>
                     {item.hint}
                   </div>
                 </div>
@@ -414,19 +415,19 @@ export function PortalTab({
                   checked={part.uploaded}
                   onChange={(e) => handleTogglePart(part.partName, e.target.checked)}
                 />
-                <span className="input-mono" style={{ fontSize: 12.5 }}>
+                <span className="input-mono" style={{ fontSize: '0.78125rem' }}>
                   {part.partName}
                 </span>
               </label>
               <input
                 className="input input-mono"
-                placeholder="Receipt / Filing Ref"
+                placeholder="Receipt / Filing Ref…"
                 aria-label={`Receipt number for ${part.partName}`}
                 value={part.receiptNumber}
                 onChange={(e) => handleReceiptChange(part.partName, e.target.value)}
               />
               <span className="check-detail tabular-nums">
-                {part.uploaded ? `Uploaded ${part.uploadedAt || ''}` : 'Pending upload'}
+                {part.uploaded ? `Uploaded ${formatAuTimestamp(part.uploadedAt)}` : 'Pending upload'}
               </span>
             </div>
           ))}

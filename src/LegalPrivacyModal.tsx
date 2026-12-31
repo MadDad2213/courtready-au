@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Lock, X } from 'lucide-react';
+import { DialogQuickExit } from './DialogQuickExit';
 
 interface LegalPrivacyModalProps {
   open: boolean;
@@ -38,6 +39,7 @@ export function LegalPrivacyModal({ open, onClose }: LegalPrivacyModalProps) {
             <Lock size={14} style={{ verticalAlign: '-2px', marginRight: 6 }} />
             Privacy Policy &amp; Terms (Plain English)
           </strong>
+          <DialogQuickExit />
           <button type="button" className="btn btn-icon" aria-label="Close" onClick={onClose} title="Close (Esc)">
             <X size={16} aria-hidden="true" />
           </button>

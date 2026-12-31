@@ -108,7 +108,7 @@ export function LawLibraryTab() {
               id="selfrep-guide-heading"
               className="panel-title"
               style={{
-                fontSize: 15,
+                fontSize: '0.9375rem',
                 textTransform: 'none',
                 letterSpacing: '-0.01em',
                 display: 'flex',
@@ -238,7 +238,7 @@ export function LawLibraryTab() {
 
             <div className="selfrep-guide-box">
               <h3>Practical Do&rsquo;s &amp; Don&rsquo;ts When Applying</h3>
-              <p style={{ margin: '0 0 4px', fontSize: 12.5, fontWeight: 700, color: 'var(--ok)' }}>
+              <p style={{ margin: '0 0 4px', fontSize: '0.78125rem', fontWeight: 700, color: 'var(--ok)' }}>
                 Do&rsquo;s
               </p>
               <ul style={{ marginBottom: 10 }}>
@@ -261,7 +261,7 @@ export function LawLibraryTab() {
               <p
                 style={{
                   margin: '0 0 4px',
-                  fontSize: 12.5,
+                  fontSize: '0.78125rem',
                   fontWeight: 700,
                   color: 'var(--danger)',
                 }}
@@ -385,7 +385,7 @@ export function LawLibraryTab() {
 
           <div className="selfrep-guide-box">
             <h3>Circle of Security (CoS)</h3>
-            <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--text-muted)' }}>
+            <p style={{ margin: '0 0 8px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
               Attachment-based parenting program. Typically 8–10 weeks, group format.
             </p>
             <ul>
@@ -398,7 +398,7 @@ export function LawLibraryTab() {
 
           <div className="selfrep-guide-box">
             <h3>Kids First (Relationships Australia)</h3>
-            <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--text-muted)' }}>
+            <p style={{ margin: '0 0 8px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
               Parenting program focused on children's needs during separation. Typically 2 sessions.
             </p>
             <ul>
@@ -411,7 +411,7 @@ export function LawLibraryTab() {
 
           <div className="selfrep-guide-box">
             <h3>New Roads (Alcohol &amp; Other Drugs)</h3>
-            <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--text-muted)' }}>
+            <p style={{ margin: '0 0 8px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
               Court-ordered drug and alcohol assessment and counselling program.
             </p>
             <ul>
@@ -424,7 +424,7 @@ export function LawLibraryTab() {
 
           <div className="selfrep-guide-box">
             <h3>Men's Behaviour Change Program (MBCP)</h3>
-            <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--text-muted)' }}>
+            <p style={{ margin: '0 0 8px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
               Group program for men who have used family violence. Typically 20–24 weeks.
             </p>
             <ul>
@@ -437,7 +437,7 @@ export function LawLibraryTab() {
 
           <div className="selfrep-guide-box">
             <h3>Parenting Orders Program (POP)</h3>
-            <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--text-muted)' }}>
+            <p style={{ margin: '0 0 8px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
               Post-order program to help parents implement parenting orders. Up to 8 sessions.
             </p>
             <ul>
@@ -450,7 +450,7 @@ export function LawLibraryTab() {
 
           <div className="selfrep-guide-box">
             <h3>Family Dispute Resolution (FDR) / Mediation</h3>
-            <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--text-muted)' }}>
+            <p style={{ margin: '0 0 8px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
               Mandatory pre-filing requirement for most parenting applications (s 60I FLA).
             </p>
             <ul>

@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
-import { AlertTriangle, Download, Plus, Trash2, Upload } from 'lucide-react';
+import { AlertTriangle, Download, Plus, Upload } from 'lucide-react';
+import { formatAuDate } from './auDate';
+import { InlineRemove } from './InlineRemove';
 
 type Kind =
   | 'Trust Deposit'
@@ -46,6 +48,10 @@ function fmtAud(n: number): string {
   return audFormatter.format(n);
 }
 
+function formatAUDate(isoDate: string): string {
+  return isoDate ? formatAuDate(isoDate) : '—';
+}
+
 export function LedgerTab() {
   const [entries, setEntries] = useState<Entry[]>(loadEntries);
   const [draft, setDraft] = useState(() => ({
@@ -55,6 +61,7 @@ export function LedgerTab() {
     amount: '',
   }));
   const [gstRate, setGstRate] = useState(10);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const csvInputRef = useRef<HTMLInputElement | null>(null);
 
   const save = (next: Entry[]) => {
@@ -354,17 +361,17 @@ export function LedgerTab() {
           <table>
             <thead>
               <tr>
-                <th style={{ width: 112 }}>Date</th>
-                <th style={{ width: 190 }}>Category</th>
+                <th style={{ width: '7rem' }}>Date</th>
+                <th style={{ width: '11.875rem' }}>Category</th>
                 <th>Description</th>
-                <th style={{ width: 130 }}>Amount</th>
-                <th style={{ width: 64 }}></th>
+                <th style={{ width: '8.125rem' }}>Amount</th>
+                <th style={{ width: '4rem' }}></th>
               </tr>
             </thead>
             <tbody>
               {sorted.map((e) => (
                 <tr key={e.id}>
-                  <td className="input-mono tabular-nums">{e.date}</td>
+                  <td className="input-mono tabular-nums">{formatAUDate(e.date)}</td>
                   <td>
                     <span className="badge badge-neutral">{e.kind}</span>
                   </td>
@@ -374,15 +381,16 @@ export function LedgerTab() {
                   </td>
                   <td className="input-mono tabular-nums">{fmtAud(e.amount)}</td>
                   <td>
-                    <button
-                      type="button"
-                      className="btn btn-icon btn-danger"
-                      aria-label={`Remove ${e.description || e.kind}`}
-                      title="Remove entry"
-                      onClick={() => save(entries.filter((x) => x.id !== e.id))}
-                    >
-                      <Trash2 size={13} aria-hidden="true" />
-                    </button>
+                    <div className="actions" style={{ gap: 4 }}>
+                      <InlineRemove
+                        label={`Remove ${e.description || e.kind}`}
+                        confirmLabel={`Confirm remove ${e.description || e.kind}`}
+                        title="Remove entry"
+                        open={confirmDeleteId === e.id}
+                        onOpenChange={(open) => setConfirmDeleteId(open ? e.id : null)}
+                        onConfirm={() => save(entries.filter((x) => x.id !== e.id))}
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}

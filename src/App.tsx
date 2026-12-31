@@ -25,6 +25,7 @@ import {
   Lock,
   LogOut,
   Menu,
+  MoreHorizontal,
   Moon,
   Phone,
   Pin,
@@ -46,6 +47,7 @@ import { AboutTab } from './AboutTab';
 import { parseAnnexuresCsv, serializeAnnexuresCsv } from './annexureCsv';
 import { AuthButton } from './auth/AuthButton';
 import { ChronologyTab } from './ChronologyTab';
+import { ConfirmDialog } from './ConfirmDialog';
 import { CrossRefTab } from './CrossRefTab';
 import {
   collectBackupLocalData,
@@ -64,9 +66,11 @@ import { PreviewModal } from './PreviewModal';
 import { RedactionModal } from './RedactionModal';
 import { RemindersTab } from './RemindersTab';
 import { SearchTab } from './SearchTab';
+import { createDoubleEscDetector, escWillDismissSomething, quickExit } from './site/quickExit';
 import { SmartHelper } from './SmartHelper';
 import { TroubleshootTab } from './TroubleshootTab';
 import { useConfusionTriggers } from './useConfusionTriggers';
+import { mergeUndoSnapshot } from './undoRestore';
 import {
   addExhibits,
   buildMatterBackupJson,
@@ -221,6 +225,8 @@ function BrandLogo() {
       <img
         src="/logo.png"
         alt="CourtReady AU"
+        width={28}
+        height={28}
         className="brand-logo-img"
         onError={() => setImgFailed(true)}
       />
@@ -358,6 +364,13 @@ export function App({
   });
   const [pinInput, setPinInput] = useState('');
   const [pinError, setPinError] = useState<string | null>(null);
+  const pinInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (isHidden && pinHash && window.matchMedia?.('(pointer: fine)').matches) {
+      pinInputRef.current?.focus();
+    }
+  }, [isHidden, pinHash]);
   const [privacyOpen, setPrivacyOpen] = useState(false);
   const [onboardingDismissed, setOnboardingDismissed] = useState<boolean>(() => {
     try {
@@ -386,7 +399,39 @@ export function App({
     type: 'pdf' | 'zip';
     saveToFolder: boolean;
   } | null>(null);
+  const [topbarMenuOpen, setTopbarMenuOpen] = useState(false);
+  const topbarMenuRef = useRef<HTMLDivElement | null>(null);
+  const topbarMoreRef = useRef<HTMLButtonElement | null>(null);
+
+  useEffect(() => {
+    if (!topbarMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node;
+      if (topbarMenuRef.current?.contains(target) || topbarMoreRef.current?.contains(target)) return;
+      setTopbarMenuOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setTopbarMenuOpen(false);
+      topbarMoreRef.current?.focus();
+    };
+    // Widening the window hides the dropdown; left open, it would swallow the first Esc of Quick Exit
+    const wideLayout = window.matchMedia('(min-width: 961px)');
+    const onLayoutChange = () => {
+      if (wideLayout.matches) setTopbarMenuOpen(false);
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    wideLayout.addEventListener('change', onLayoutChange);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+      wideLayout.removeEventListener('change', onLayoutChange);
+    };
+  }, [topbarMenuOpen]);
+
   const [undoState, setUndoState] = useState<UndoState | null>(null);
+  const [confirmAction, setConfirmAction] = useState<'delete-matter' | 'clear-all' | null>(null);
   const [previewState, setPreviewState] = useState<{
     title: string;
     bytes: Uint8Array | null;
@@ -532,7 +577,7 @@ export function App({
   }, [fsSupported]);
 
   useEffect(() => {
-    let lastEscAt = 0;
+    const isDoubleEsc = createDoubleEscDetector();
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -546,23 +591,21 @@ export function App({
       if (e.key === 'Escape') {
         if (e.shiftKey) {
           e.preventDefault();
-          window.location.replace('https://www.bom.gov.au/');
+          quickExit();
           return;
         }
-        const now = Date.now();
-        if (now - lastEscAt < 450) {
-          window.location.replace('https://www.bom.gov.au/');
-        }
-        lastEscAt = now;
+        const dismisses = escWillDismissSomething(e.target);
+        if (isDoubleEsc({ repeat: e.repeat, dismisses, at: Date.now() })) quickExit();
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    // Capture phase: see open dialogs before their own Esc handlers close them.
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [activeNav]);
 
   useEffect(() => {
     if (!undoState) return;
-    const timer = window.setTimeout(() => setUndoState(null), 5000);
+    const timer = window.setTimeout(() => setUndoState(null), 10000);
     return () => window.clearTimeout(timer);
   }, [undoState]);
 
@@ -670,6 +713,10 @@ export function App({
 
   const handleDeleteMatter = async () => {
     if (matters.length <= 1) return;
+    // A pending undo belongs to this matter; applying it later would overwrite the next one.
+    setUndoState(null);
+    setPendingExport(null);
+    setWarnMsg(null);
     await deleteMatter(matter.id);
     const remaining = matters.filter((m) => m.id !== matter.id);
     setMatters(remaining);
@@ -1110,7 +1157,9 @@ export function App({
 
   const handleUndo = async () => {
     if (!undoState) return;
-    const restored = undoState.previous;
+    const restored = mergeUndoSnapshot(undoState.previous, exhibits, (n) =>
+      formatExhibitCode(matter.exhibitPrefix, n, matter.numberingStyle),
+    );
     setUndoState(null);
     await clearMatterExhibits(matter.id);
     await addExhibits(restored);
@@ -1413,6 +1462,7 @@ export function App({
       const localSections = restoreBackupLocalData(restored.localData);
       setMatters((prev) => [restoredMatter, ...prev]);
       setMatter(restoredMatter);
+      setUndoState(null);
       setExhibits(restoredExhibits);
       setReminders(restoredReminders);
       setArchiveMode(null);
@@ -1648,7 +1698,7 @@ export function App({
             <button
               type="button"
               className="btn-ghost-nav"
-              style={{ marginTop: 8, width: '100%', justifyContent: 'flex-start', fontSize: 12 }}
+              style={{ marginTop: 8, width: '100%', justifyContent: 'flex-start', fontSize: '0.75rem' }}
               onClick={onNavigateHome}
             >
               ← Home &amp; Guides
@@ -1669,8 +1719,8 @@ export function App({
             <button
               type="button"
               className="app-quick-exit-btn"
-              onClick={() => window.location.replace('https://www.bom.gov.au/')}
-              title="Leave immediately — click, press Shift+Esc, or tap Esc twice (does not clear browser history)"
+              onClick={quickExit}
+              title="Leave immediately — click, or press Esc twice quickly (does not clear browser history)"
             >
               <LogOut size={12} aria-hidden="true" />
               <span>Quick Exit</span>
@@ -1705,6 +1755,7 @@ export function App({
                 type="button"
                 data-spotlight={item.id === 'portal' ? 'portal-nav' : undefined}
                 className={`nav-item ${active ? 'active' : ''}`}
+                aria-current={active ? 'page' : undefined}
                 onClick={() => {
                   setActiveNav(item.id);
                   setMobileNavOpen(false);
@@ -1745,6 +1796,7 @@ export function App({
               className="theme-toggle-btn"
               onClick={() => setFontSize((f) => (f === 'normal' ? 'large' : 'normal'))}
               title="Toggle Normal / Large text"
+              aria-pressed={fontSize === 'large'}
             >
               <Type size={14} />
               <span>{fontSize === 'large' ? 'Text A+' : 'Text A'}</span>
@@ -1802,11 +1854,20 @@ export function App({
             <div>
               <h1 className="page-heading">{pageTitleMap[activeNav]}</h1>
             </div>
+            <button
+              type="button"
+              className="app-quick-exit-btn topbar-quick-exit"
+              onClick={quickExit}
+              title="Leave immediately (does not clear browser history)"
+            >
+              <LogOut size={15} aria-hidden="true" />
+              <span>Quick Exit</span>
+            </button>
           </div>
 
-          <div className="actions">
+          <div className="actions topbar-actions">
             <span
-              className={`readiness-pill tabular-nums ${
+              className={`readiness-pill topbar-status tabular-nums ${
                 activeExhibits.length === 0 || warningCount > 0
                   ? 'readiness-warn'
                   : 'readiness-ok'
@@ -1825,7 +1886,6 @@ export function App({
                 </>
               )}
             </span>
-            <AuthButton />
             <button
               type="button"
               className="btn"
@@ -1835,29 +1895,51 @@ export function App({
               <EyeOff size={14} /> Quick Hide
             </button>
             <button
+              ref={topbarMoreRef}
               type="button"
-              className="btn"
-              onClick={() => void handlePreviewIndex()}
-              disabled={activeExhibits.length === 0 || isBusy}
+              className="btn topbar-more-btn"
+              aria-expanded={topbarMenuOpen}
+              aria-controls="topbar-secondary"
+              onClick={() => setTopbarMenuOpen((open) => !open)}
             >
-              <Eye size={14} /> Preview Index
+              <MoreHorizontal size={16} aria-hidden="true" /> More
             </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => void handleAddFilesClick()}
-              disabled={isBusy}
+            {/* Inline on wide screens; a dropdown under "More" on phones */}
+            <div
+              ref={topbarMenuRef}
+              id="topbar-secondary"
+              className={`topbar-secondary ${topbarMenuOpen ? 'open' : ''}`}
+              onClick={() => {
+                setTopbarMenuOpen(false);
+                topbarMoreRef.current?.focus(); // before the menu hides the focused action
+              }}
             >
-              <Plus size={14} /> Add Files
-            </button>
-            <button
-              type="button"
-              className="btn"
-              onClick={() => void runExport('zip', Boolean(exportFolderHandle))}
-              disabled={activeExhibits.length === 0 || isBusy}
-            >
-              <FileArchive size={14} /> Export ZIP
-            </button>
+              <AuthButton />
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void handlePreviewIndex()}
+                disabled={activeExhibits.length === 0 || isBusy}
+              >
+                <Eye size={14} /> Preview Index
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void handleAddFilesClick()}
+                disabled={isBusy}
+              >
+                <Plus size={14} /> Add Files
+              </button>
+              <button
+                type="button"
+                className="btn"
+                onClick={() => void runExport('zip', Boolean(exportFolderHandle))}
+                disabled={activeExhibits.length === 0 || isBusy}
+              >
+                <FileArchive size={14} /> Export ZIP
+              </button>
+            </div>
             <button
               type="button"
               className="btn btn-primary"
@@ -1866,7 +1948,9 @@ export function App({
               disabled={activeExhibits.length === 0 || isBusy}
             >
               <FileDown size={14} /> Export PDF
-              {matter.maxPartMb > 0 ? ` (<= ${matter.maxPartMb} MB)` : ''}
+              {matter.maxPartMb > 0 && (
+                <span className="topbar-part-limit"> (&lt;= {matter.maxPartMb} MB)</span>
+              )}
             </button>
           </div>
         </header>
@@ -2098,7 +2182,7 @@ export function App({
                   <button
                     type="button"
                     className="btn"
-                    style={{ padding: '4px 9px', fontSize: 12.5 }}
+                    style={{ padding: '4px 9px', fontSize: '0.78125rem' }}
                     onClick={toggleStatusCollapsed}
                   >
                     {statusCollapsed ? 'Show next step' : 'Collapse'}
@@ -2244,7 +2328,7 @@ export function App({
                       <button
                         type="button"
                         className="btn btn-danger"
-                        onClick={() => void handleDeleteMatter()}
+                        onClick={() => setConfirmAction('delete-matter')}
                       >
                         <Trash2 size={14} /> Delete Matter
                       </button>
@@ -2324,6 +2408,7 @@ export function App({
                     </div>
                     <div className="actions">
                       <input
+                        id="archivePassword"
                         type="password"
                         className="input"
                         style={{ width: 200 }}
@@ -2779,6 +2864,7 @@ export function App({
                       className="input search-input"
                       placeholder="Filter exhibits (Ctrl+K)…"
                       aria-label="Filter exhibits"
+                      data-esc-clears="true"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyDown={(e) => {
@@ -2873,7 +2959,7 @@ export function App({
                       <button
                         type="button"
                         className="btn btn-danger"
-                        onClick={() => void handleClearAll()}
+                        onClick={() => setConfirmAction('clear-all')}
                         disabled={isBusy}
                       >
                         <Trash2 size={14} /> Clear All
@@ -2929,16 +3015,16 @@ export function App({
                   <div className="empty-state">No exhibits match the current filter.</div>
                 ) : (
                   <div className="table-wrap">
-                    <table>
+                    <table className="exhibit-table">
                       <thead>
                         <tr>
-                          <th style={{ width: '92px' }}>Order</th>
-                          <th style={{ width: '108px' }}>Code</th>
-                          <th style={{ width: '116px' }}>Date</th>
+                          <th style={{ width: '5.75rem' }}>Order</th>
+                          <th style={{ width: '6.75rem' }}>Code</th>
+                          <th style={{ width: '8.25rem' }}>Date</th>
                           <th>Description &amp; Source File</th>
-                          <th style={{ width: '92px' }}>Pages</th>
-                          <th style={{ width: '74px' }}>Exclude</th>
-                          <th style={{ width: '132px' }}>Actions</th>
+                          <th style={{ width: '5.75rem' }}>Pages</th>
+                          <th style={{ width: '4.625rem' }}>Exclude</th>
+                          <th style={{ width: '8.25rem' }}>Actions</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -2969,8 +3055,8 @@ export function App({
                                 setDragOverIndex(null);
                               }}
                             >
-                              <td>
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+                              <td className="cell-order">
+                                <div className="row-order">
                                   <span
                                     className="drag-handle"
                                     title={
@@ -3003,7 +3089,7 @@ export function App({
                                   </button>
                                 </div>
                               </td>
-                              <td>
+                              <td className="cell-code" data-label="Code">
                                 <input
                                   className="input input-mono"
                                   aria-label={`Exhibit code for ${item.fileName}`}
@@ -3011,7 +3097,7 @@ export function App({
                                   onChange={(e) => handleEditField(item.id, 'code', e.target.value)}
                                 />
                               </td>
-                              <td>
+                              <td className="cell-date" data-label="Date">
                                 <input
                                   className="input input-mono"
                                   placeholder="YYYY-MM-DD…"
@@ -3020,7 +3106,7 @@ export function App({
                                   onChange={(e) => handleEditField(item.id, 'date', e.target.value)}
                                 />
                               </td>
-                              <td>
+                              <td className="cell-desc" data-label="Description">
                                 <input
                                   className="input"
                                   aria-label={`Description for ${item.fileName}`}
@@ -3058,19 +3144,22 @@ export function App({
                                   )}
                                 </div>
                               </td>
-                              <td className="input-mono tabular-nums" style={{ fontSize: '12px' }}>
+                              <td className="cell-pages input-mono tabular-nums" style={{ fontSize: '0.75rem' }}>
                                 {pageRanges[idx]}
                               </td>
-                              <td style={{ textAlign: 'center' }}>
-                                <input
-                                  type="checkbox"
-                                  aria-label={`Exclude ${item.fileName}`}
-                                  checked={item.excluded}
-                                  onChange={() => handleToggleExclude(item)}
-                                />
+                              <td className="cell-exclude">
+                                <label className="exclude-toggle">
+                                  <input
+                                    type="checkbox"
+                                    aria-label={`Exclude ${item.fileName}`}
+                                    checked={item.excluded}
+                                    onChange={() => handleToggleExclude(item)}
+                                  />
+                                  <span className="card-only">Exclude</span>
+                                </label>
                               </td>
-                              <td>
-                                <div style={{ display: 'flex', gap: '4px' }}>
+                              <td className="cell-actions">
+                                <div className="row-actions">
                                   <button
                                     type="button"
                                     className="btn btn-icon"
@@ -3080,6 +3169,7 @@ export function App({
                                     onClick={() => void handlePreviewExhibit(item)}
                                   >
                                     <Eye size={13} aria-hidden="true" />
+                                    <span className="card-only">Preview</span>
                                   </button>
                                   <button
                                     type="button"
@@ -3090,6 +3180,7 @@ export function App({
                                     onClick={() => setRedactExhibit(item)}
                                   >
                                     <Eraser size={13} aria-hidden="true" />
+                                    <span className="card-only">Redact</span>
                                   </button>
                                   <button
                                     type="button"
@@ -3100,6 +3191,7 @@ export function App({
                                     onClick={() => setIntegrityExhibit(item)}
                                   >
                                     <ShieldCheck size={13} aria-hidden="true" />
+                                    <span className="card-only">Integrity</span>
                                   </button>
                                   <button
                                     type="button"
@@ -3110,6 +3202,7 @@ export function App({
                                     onClick={() => void handleDelete(item.id)}
                                   >
                                     <Trash2 size={13} aria-hidden="true" />
+                                    <span className="card-only">Remove</span>
                                   </button>
                                 </div>
                               </td>
@@ -3273,25 +3366,72 @@ export function App({
         }}
       />
 
+      {confirmAction && (
+        <ConfirmDialog
+          title={
+            confirmAction === 'delete-matter'
+              ? `Delete “${matter.fileNumber || matter.bundleTitle || 'Untitled Bundle'}”?`
+              : `Clear all ${exhibits.length} exhibit${exhibits.length === 1 ? '' : 's'}?`
+          }
+          confirmLabel={confirmAction === 'delete-matter' ? 'Delete permanently' : 'Clear all'}
+          onCancel={() => setConfirmAction(null)}
+          onConfirm={() => {
+            setConfirmAction(null);
+            void (confirmAction === 'delete-matter' ? handleDeleteMatter() : handleClearAll());
+          }}
+          alternative={{
+            label: 'Save a backup first',
+            onClick: () => {
+              setConfirmAction(null);
+              setArchivePassword('');
+              setArchiveMode('export');
+              window.setTimeout(() => document.getElementById('archivePassword')?.focus(), 0);
+            },
+          }}
+        >
+          {confirmAction === 'delete-matter' ? (
+            <p>
+              This removes its details, {exhibits.length} exhibit
+              {exhibits.length === 1 ? '' : 's'} and {reminders.length} reminder
+              {reminders.length === 1 ? '' : 's'} from this device.{' '}
+              <strong>This can’t be undone.</strong>
+            </p>
+          ) : (
+            <p>
+              This removes them from this matter. You’ll have 10 seconds to undo. Your original
+              files aren’t affected.
+            </p>
+          )}
+        </ConfirmDialog>
+      )}
+
       <LegalPrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
 
       <nav className="mobile-bottom-nav" aria-label="Quick mobile navigation">
         {(
-          [
-            ['bundle', 'Bundle', Layers],
-            ['search', 'Search', Search],
-            ['prep', 'Prep', Pin],
-            ['reminders', 'Reminders', Bell],
-            ['portal', 'Portal', Send],
-          ] as Array<[NavTab, string, typeof Layers]>
+          (uiMode === 'simple'
+            ? [
+                ['bundle', 'Bundle', Layers],
+                ['law', 'Law', BookOpen],
+                ['portal', 'Portal', Send],
+                ['about', 'About', Heart],
+              ]
+            : [
+                ['bundle', 'Bundle', Layers],
+                ['search', 'Search', Search],
+                ['prep', 'Prep', Pin],
+                ['reminders', 'Reminders', Bell],
+                ['portal', 'Portal', Send],
+              ]) as Array<[NavTab, string, typeof Layers]>
         ).map(([id, label, Icon]) => (
           <button
             key={id}
             type="button"
             className={`mobile-bottom-btn ${activeNav === id ? 'active' : ''}`}
+            aria-current={activeNav === id ? 'page' : undefined}
             onClick={() => setActiveNav(id)}
           >
-            <Icon size={17} />
+            <Icon size={17} aria-hidden="true" />
             <span>{label}</span>
           </button>
         ))}
@@ -3307,6 +3447,7 @@ export function App({
             {pinHash ? (
               <div className="page-stack" style={{ marginTop: 12 }}>
                 <input
+                  ref={pinInputRef}
                   type="password"
                   className="input input-mono"
                   aria-label="Privacy unlock PIN"
@@ -3318,7 +3459,6 @@ export function App({
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') void handleUnlockAttempt();
                   }}
-                  autoFocus
                 />
                 {pinError && <div className="text-muted" style={{ color: 'var(--danger)' }}>{pinError}</div>}
                 <button

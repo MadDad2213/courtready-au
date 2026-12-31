@@ -42,6 +42,6 @@ Note: `npm run build` runs TypeScript checking (`tsc -b`), the Vite bundle build
 
 ## Conventions
 - Keep `src/site/router.ts` and `scripts/prerender-seo.mjs` aligned when adding or renaming public routes.
-- Existing `YOUR-DOMAIN.pages.dev` placeholders live in `index.html`, `public/robots.txt`, `public/sitemap.xml`, `scripts/prerender-seo.mjs`, and `README.md` until the live Cloudflare Pages URL is configured.
+- The site address `courtready-au.pages.dev` is set in `index.html`, `public/robots.txt`, `public/sitemap.xml`, `scripts/prerender-seo.mjs`, and `README.md`; change all five together.
 - Use Conventional Commits (`feat:`, `fix:`, `chore:`).
 - Run `npm run lint`, `npm test`, and `npm run build` before reporting completion.

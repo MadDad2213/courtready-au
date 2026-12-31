@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import { X } from 'lucide-react';
+import { DialogQuickExit } from './DialogQuickExit';
 
 interface PreviewModalProps {
   title: string;
@@ -39,6 +40,7 @@ export function PreviewModal({ title, pdfBytes, onClose }: PreviewModalProps) {
       <div className="modal-card">
         <div className="modal-header">
           <strong>{title}</strong>
+          <DialogQuickExit />
           <button
             type="button"
             className="btn btn-icon"
@@ -46,7 +48,7 @@ export function PreviewModal({ title, pdfBytes, onClose }: PreviewModalProps) {
             aria-label="Close preview"
             title="Close (Esc)"
           >
-            <X size={16} />
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
         <div className="modal-body">

@@ -96,12 +96,12 @@ export function LawGuideDrawer({ open, onClose }: LawGuideDrawerProps) {
               {filtered.map((entry) => (
                 <div key={entry.id} className="panel" style={{ marginBottom: 10 }}>
                   <div className="panel-header" style={{ marginBottom: 6 }}>
-                    <strong style={{ fontSize: 13.5 }}>
+                    <strong style={{ fontSize: '0.84375rem' }}>
                       {entry.citation} — {entry.title}
                     </strong>
                     <span className="badge badge-ok">{entry.category}</span>
                   </div>
-                  <p style={{ margin: '0 0 8px', fontSize: 13, color: 'var(--text-muted)' }}>
+                  <p style={{ margin: '0 0 8px', fontSize: '0.8125rem', color: 'var(--text-muted)' }}>
                     {entry.summary}
                   </p>
                   <ul className="law-checklist">

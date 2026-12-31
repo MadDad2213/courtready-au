@@ -7,7 +7,7 @@ const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
 const GUIDES_DATA_PATH = path.resolve(ROOT_DIR, 'src/pages/guidesData.ts');
 
 // Canonical production origin (override via SITE_URL env var for custom domains).
-const baseDomain = (process.env.SITE_URL || 'https://courtready-au.space.fast').replace(/\/+$/, '');
+const baseDomain = (process.env.SITE_URL || 'https://courtready-au.pages.dev').replace(/\/+$/, '');
 
 function loadGuideRoutes() {
   const source = fs.readFileSync(GUIDES_DATA_PATH, 'utf8');

@@ -8,7 +8,6 @@ import {
   Download,
   Plus,
   Sparkles,
-  Trash2,
 } from 'lucide-react';
 import type {
   ExhibitItem,
@@ -17,6 +16,7 @@ import type {
   ReminderItem,
   ReminderPriority,
 } from './types';
+import { InlineRemove } from './InlineRemove';
 
 interface RemindersTabProps {
   matter: MatterConfig;
@@ -157,6 +157,7 @@ export function RemindersTab({
     linkedExhibitId: '',
     notes: '',
   }));
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const matterLabel = matter.fileNumber || matter.bundleTitle || 'CourtReady Matter';
 
@@ -343,15 +344,14 @@ export function RemindersTab({
                   >
                     <Calendar size={13} /> .ics
                   </button>
-                  <button
-                    type="button"
-                    className="btn btn-icon btn-danger"
-                    aria-label={`Delete reminder ${r.title}`}
+                  <InlineRemove
+                    label={`Delete reminder ${r.title}`}
+                    confirmLabel={`Confirm delete reminder ${r.title}`}
                     title="Delete reminder"
-                    onClick={() => void onDeleteReminder(r.id)}
-                  >
-                    <Trash2 size={13} aria-hidden="true" />
-                  </button>
+                    open={confirmDeleteId === r.id}
+                    onOpenChange={(open) => setConfirmDeleteId(open ? r.id : null)}
+                    onConfirm={() => void onDeleteReminder(r.id)}
+                  />
                 </div>
               </div>
             );
@@ -428,7 +428,7 @@ export function RemindersTab({
             <input
               id="rem-title"
               className="input"
-              placeholder="e.g. File Response & Financial Statement"
+              placeholder="e.g. File Response & Financial Statement…"
               value={draft.title}
               onChange={(e) => setDraft({ ...draft, title: e.target.value })}
             />
