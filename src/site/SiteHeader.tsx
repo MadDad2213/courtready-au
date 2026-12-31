@@ -1,17 +1,13 @@
 import { LogOut } from 'lucide-react';
+import { quickExit } from './quickExit';
 import { SiteLink } from './SiteLink';
 
 interface SiteHeaderProps {
   subtitle: string;
   activeRoute: 'home' | 'guides' | 'support' | 'programs';
-  showQuickExit?: boolean;
 }
 
-function handleQuickExit() {
-  window.location.replace('https://www.bom.gov.au/');
-}
-
-export function SiteHeader({ subtitle, activeRoute, showQuickExit = false }: SiteHeaderProps) {
+export function SiteHeader({ subtitle, activeRoute }: SiteHeaderProps) {
   return (
     <>
       <a className="site-skip-link" href="#main-content">
@@ -68,16 +64,14 @@ export function SiteHeader({ subtitle, activeRoute, showQuickExit = false }: Sit
             <SiteLink to="/app" className="site-btn site-btn-primary">
               Open App — Free
             </SiteLink>
-            {showQuickExit && (
-              <button
-                type="button"
-                className="site-btn site-btn-exit"
-                onClick={handleQuickExit}
-                title="Leave this page immediately"
-              >
-                <LogOut size={15} aria-hidden="true" /> Quick Exit
-              </button>
-            )}
+            <button
+              type="button"
+              className="site-btn site-btn-exit"
+              onClick={quickExit}
+              title="Leave this page immediately"
+            >
+              <LogOut size={15} aria-hidden="true" /> Quick Exit
+            </button>
           </nav>
         </div>
       </header>

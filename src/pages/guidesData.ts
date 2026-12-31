@@ -574,7 +574,7 @@ export const GUIDE_ARTICLES: readonly GuideArticle[] = [
         ],
         bullets: [
           'Install CourtReady AU from your browser menu if you want quick access without opening a search tab.',
-          'Use the Quick Exit button on sensitive pages (such as the Support Directory) to navigate away immediately.',
+          'Use the Quick Exit button at the top of any page to navigate away immediately. In the app you can also press Esc twice quickly.',
           'Note that Quick Exit cannot erase your browser history or prevent device monitoring — check the eSafety / safety tips on the Support page if you are concerned about a shared device.',
         ],
       },

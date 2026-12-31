@@ -2205,3 +2205,72 @@ tr.row-drag-over {
   padding: 9px 12px;
   font-size: 13.5px;
 }
+
+/* Quick Exit in the top bar while the sidebar is a closed drawer */
+.topbar-quick-exit {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .topbar-left {
+    width: 100%;
+  }
+
+  .topbar-quick-exit {
+    display: inline-flex;
+    min-height: 44px;
+    margin-left: auto;
+    padding: 8px 14px;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+}
+
+/* Confirm before destructive actions */
+.confirm-dialog {
+  width: min(460px, calc(100vw - 32px));
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+}
+
+.confirm-dialog::backdrop {
+  background: rgba(10, 15, 30, 0.75);
+}
+
+.confirm-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: var(--heading);
+  overflow-wrap: anywhere;
+}
+
+.confirm-dialog p {
+  margin: 0 0 8px;
+}
+
+.confirm-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.confirm-dialog-actions .btn {
+  min-height: 44px;
+}
+
+.confirm-dialog-actions .confirm-dialog-danger,
+.confirm-dialog-actions .confirm-dialog-danger:hover:not(:disabled) {
+  background: #B91C1C;
+  border-color: #B91C1C;
+  color: #FFFFFF;
+}
+
+.confirm-dialog-actions .confirm-dialog-danger:hover:not(:disabled) {
+  background: #991B1B;
+}

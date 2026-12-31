@@ -46,6 +46,7 @@ import { AboutTab } from './AboutTab';
 import { parseAnnexuresCsv, serializeAnnexuresCsv } from './annexureCsv';
 import { AuthButton } from './auth/AuthButton';
 import { ChronologyTab } from './ChronologyTab';
+import { ConfirmDialog } from './ConfirmDialog';
 import { CrossRefTab } from './CrossRefTab';
 import {
   collectBackupLocalData,
@@ -64,6 +65,7 @@ import { PreviewModal } from './PreviewModal';
 import { RedactionModal } from './RedactionModal';
 import { RemindersTab } from './RemindersTab';
 import { SearchTab } from './SearchTab';
+import { createDoubleEscDetector, escWillDismissSomething, quickExit } from './site/quickExit';
 import { SmartHelper } from './SmartHelper';
 import { TroubleshootTab } from './TroubleshootTab';
 import { useConfusionTriggers } from './useConfusionTriggers';
@@ -396,6 +398,7 @@ export function App({
     saveToFolder: boolean;
   } | null>(null);
   const [undoState, setUndoState] = useState<UndoState | null>(null);
+  const [confirmAction, setConfirmAction] = useState<'delete-matter' | 'clear-all' | null>(null);
   const [previewState, setPreviewState] = useState<{
     title: string;
     bytes: Uint8Array | null;
@@ -541,7 +544,7 @@ export function App({
   }, [fsSupported]);
 
   useEffect(() => {
-    let lastEscAt = 0;
+    const isDoubleEsc = createDoubleEscDetector();
     const onKeyDown = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
@@ -555,23 +558,21 @@ export function App({
       if (e.key === 'Escape') {
         if (e.shiftKey) {
           e.preventDefault();
-          window.location.replace('https://www.bom.gov.au/');
+          quickExit();
           return;
         }
-        const now = Date.now();
-        if (now - lastEscAt < 450) {
-          window.location.replace('https://www.bom.gov.au/');
-        }
-        lastEscAt = now;
+        const dismisses = escWillDismissSomething(e.target);
+        if (isDoubleEsc({ repeat: e.repeat, dismisses, at: Date.now() })) quickExit();
       }
     };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    // Capture phase: see open dialogs before their own Esc handlers close them.
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
   }, [activeNav]);
 
   useEffect(() => {
     if (!undoState) return;
-    const timer = window.setTimeout(() => setUndoState(null), 5000);
+    const timer = window.setTimeout(() => setUndoState(null), 10000);
     return () => window.clearTimeout(timer);
   }, [undoState]);
 
@@ -679,6 +680,10 @@ export function App({
 
   const handleDeleteMatter = async () => {
     if (matters.length <= 1) return;
+    // A pending undo belongs to this matter; applying it later would overwrite the next one.
+    setUndoState(null);
+    setPendingExport(null);
+    setWarnMsg(null);
     await deleteMatter(matter.id);
     const remaining = matters.filter((m) => m.id !== matter.id);
     setMatters(remaining);
@@ -1678,8 +1683,8 @@ export function App({
             <button
               type="button"
               className="app-quick-exit-btn"
-              onClick={() => window.location.replace('https://www.bom.gov.au/')}
-              title="Leave immediately — click, press Shift+Esc, or tap Esc twice (does not clear browser history)"
+              onClick={quickExit}
+              title="Leave immediately — click, or press Esc twice quickly (does not clear browser history)"
             >
               <LogOut size={12} aria-hidden="true" />
               <span>Quick Exit</span>
@@ -1811,6 +1816,15 @@ export function App({
             <div>
               <h1 className="page-heading">{pageTitleMap[activeNav]}</h1>
             </div>
+            <button
+              type="button"
+              className="app-quick-exit-btn topbar-quick-exit"
+              onClick={quickExit}
+              title="Leave immediately (does not clear browser history)"
+            >
+              <LogOut size={15} aria-hidden="true" />
+              <span>Quick Exit</span>
+            </button>
           </div>
 
           <div className="actions">
@@ -2253,7 +2267,7 @@ export function App({
                       <button
                         type="button"
                         className="btn btn-danger"
-                        onClick={() => void handleDeleteMatter()}
+                        onClick={() => setConfirmAction('delete-matter')}
                       >
                         <Trash2 size={14} /> Delete Matter
                       </button>
@@ -2333,6 +2347,7 @@ export function App({
                     </div>
                     <div className="actions">
                       <input
+                        id="archivePassword"
                         type="password"
                         className="input"
                         style={{ width: 200 }}
@@ -2788,6 +2803,7 @@ export function App({
                       className="input search-input"
                       placeholder="Filter exhibits (Ctrl+K)…"
                       aria-label="Filter exhibits"
+                      data-esc-clears="true"
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
                       onKeyDown={(e) => {
@@ -2882,7 +2898,7 @@ export function App({
                       <button
                         type="button"
                         className="btn btn-danger"
-                        onClick={() => void handleClearAll()}
+                        onClick={() => setConfirmAction('clear-all')}
                         disabled={isBusy}
                       >
                         <Trash2 size={14} /> Clear All
@@ -3281,6 +3297,45 @@ export function App({
           setActiveNav('law');
         }}
       />
+
+      {confirmAction && (
+        <ConfirmDialog
+          title={
+            confirmAction === 'delete-matter'
+              ? `Delete “${matter.fileNumber || matter.bundleTitle || 'Untitled Bundle'}”?`
+              : `Clear all ${exhibits.length} exhibit${exhibits.length === 1 ? '' : 's'}?`
+          }
+          confirmLabel={confirmAction === 'delete-matter' ? 'Delete permanently' : 'Clear all'}
+          onCancel={() => setConfirmAction(null)}
+          onConfirm={() => {
+            setConfirmAction(null);
+            void (confirmAction === 'delete-matter' ? handleDeleteMatter() : handleClearAll());
+          }}
+          alternative={{
+            label: 'Save a backup first',
+            onClick: () => {
+              setConfirmAction(null);
+              setArchivePassword('');
+              setArchiveMode('export');
+              window.setTimeout(() => document.getElementById('archivePassword')?.focus(), 0);
+            },
+          }}
+        >
+          {confirmAction === 'delete-matter' ? (
+            <p>
+              This removes its details, {exhibits.length} exhibit
+              {exhibits.length === 1 ? '' : 's'} and {reminders.length} reminder
+              {reminders.length === 1 ? '' : 's'} from this device.{' '}
+              <strong>This can’t be undone.</strong>
+            </p>
+          ) : (
+            <p>
+              This removes them from this matter. You’ll have 10 seconds to undo. Your original
+              files aren’t affected.
+            </p>
+          )}
+        </ConfirmDialog>
+      )}
 
       <LegalPrivacyModal open={privacyOpen} onClose={() => setPrivacyOpen(false)} />
 
