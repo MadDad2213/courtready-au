@@ -60,6 +60,7 @@ export function SiteFooter() {
           <SiteLink to="/guides">Guides</SiteLink>
           <SiteLink to="/programs">Programs</SiteLink>
           <SiteLink to="/support">Crisis &amp; Support</SiteLink>
+          <SiteLink to="/privacy">Privacy</SiteLink>
         </nav>
         <div className="site-footer-prefs" role="group" aria-label="Display preferences">
           <button

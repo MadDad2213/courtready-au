@@ -1,4 +1,4 @@
-import JSZip from 'jszip';
+import { loadJsZip } from './heavyModules';
 import type { ExhibitItem, MatterConfig, ReminderItem } from './types';
 
 const MAGIC_HEADER = 'CRDY_ENC_V1';
@@ -98,6 +98,7 @@ export async function exportEncryptedArchive(
     throw new Error('Choose a backup password of at least 4 characters.');
   }
 
+  const JSZip = await loadJsZip();
   const zip = new JSZip();
   const manifestExhibits: ArchiveManifest['exhibits'] = [];
 
@@ -170,6 +171,7 @@ export async function importEncryptedArchive(
     throw new Error('Incorrect password or corrupted .courtready archive.');
   }
 
+  const JSZip = await loadJsZip();
   const zip = await JSZip.loadAsync(plainBuf);
   const manifestText = await zip.file('manifest.json')?.async('string');
   if (!manifestText) {

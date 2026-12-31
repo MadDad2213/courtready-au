@@ -8,7 +8,7 @@ import {
   RefreshCw,
   XCircle,
 } from 'lucide-react';
-import { PDFDocument } from 'pdf-lib';
+import { loadPdfLib } from './heavyModules';
 import { db } from './db';
 import { hasForbiddenPortalChars } from './portalChecks';
 import { findDuplicateHashes, getUnconfirmedRestricted } from './safety';
@@ -103,6 +103,8 @@ export function TroubleshootTab({
 
     const broken: string[] = [];
     const rotatedOrOffset: string[] = [];
+    // Loaded outside the try so a failed download is never reported as an unreadable PDF
+    const { PDFDocument } = await loadPdfLib();
     for (const ex of exhibits) {
       if (!ex.data || ex.data.byteLength === 0) {
         broken.push(`${ex.fileName} (empty binary)`);

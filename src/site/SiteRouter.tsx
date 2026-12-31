@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { GUIDE_ARTICLES } from '../pages/guidesData';
 import { GuidesPage } from '../pages/GuidesPage';
 import { LandingPage } from '../pages/LandingPage';
+import { PrivacyPage } from '../pages/PrivacyPage';
 import { ProgramsDirectoryPage } from '../pages/ProgramsDirectoryPage';
 import { SupportDirectoryPage } from '../pages/SupportDirectoryPage';
 import { isTauriRuntime, navigateTo, parseRoute, type RouteMatch } from './router';
@@ -55,6 +56,13 @@ function getRouteMeta(route: RouteMatch): { title: string; description: string }
       title: 'Australian Family Court Programs & Courses Directory | CourtReady AU',
       description:
         'Verified national and state/territory providers for parenting courses, Children’s Contact Services (CCS), AOD/rehab, behaviour change programs, and FDR mediation.',
+    };
+  }
+  if (route.kind === 'privacy') {
+    return {
+      title: 'Privacy Policy | CourtReady AU',
+      description:
+        'How CourtReady AU handles your information: your documents and case details stay on your device, with no uploads, accounts, analytics or tracking.',
     };
   }
   return { title: DEFAULT_TITLE, description: DEFAULT_DESC };
@@ -137,6 +145,10 @@ export function SiteRouter() {
 
   if (route.kind === 'programs') {
     return <ProgramsDirectoryPage />;
+  }
+
+  if (route.kind === 'privacy') {
+    return <PrivacyPage />;
   }
 
   return <LandingPage />;

@@ -46,6 +46,7 @@ npm run preview  # Preview the production build locally
 - **`/`**: Public landing page (3-step overview, zero-upload privacy proof, returning-user *Resume My Bundle*, and guide links).
 - **`/app`**: Local-first workspace (defaults to Simple View; supports `?tab=<id>` and `?sample=1`).
 - **`/guides` & `/guides/<slug>`**: Plain-English guides (ComCourts 30 MB splitting, FCFCOA Rule 5.08 limits, annexure labelling, first-time checklist, Legal Aid vs self-funding).
+- **`/privacy`**: Public privacy policy.
 - **Offline PWA**: Configured via `vite-plugin-pwa` so visitors can install CourtReady AU on desktop or mobile and export bundles with Wi-Fi off.
 
 ---

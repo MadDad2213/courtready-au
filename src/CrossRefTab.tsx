@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import JSZip from 'jszip';
+import { loadJsZip } from './heavyModules';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -30,6 +30,7 @@ function normalizeCode(raw: string): string {
 }
 
 async function extractDocxText(file: File): Promise<string> {
+  const JSZip = await loadJsZip();
   const zip = await JSZip.loadAsync(await file.arrayBuffer());
   const xmlFile = zip.file('word/document.xml');
   if (!xmlFile) {

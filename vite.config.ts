@@ -26,12 +26,16 @@ export default defineConfig({
             src: '/favicon.svg',
             sizes: 'any',
             type: 'image/svg+xml',
-            purpose: 'any maskable',
+            purpose: 'any',
           },
+          { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: '/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,mjs}'],
+        globIgnores: ['**/node_modules/**/*', 'og-image.png'],
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
       },
@@ -41,11 +45,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          // Kept apart so shared code never drags a larger library into the first load
+          if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) return 'vendor-react';
           if (id.includes('node_modules/pdf-lib')) return 'vendor-pdf-lib';
           if (id.includes('node_modules/pdfjs-dist')) return 'vendor-pdfjs';
           if (id.includes('node_modules/jszip')) return 'vendor-jszip';
           if (id.includes('node_modules/dexie')) return 'vendor-dexie';
-          if (id.includes('node_modules/@auth0')) return 'vendor-auth0';
           return undefined;
         },
       },

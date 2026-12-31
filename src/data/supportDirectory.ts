@@ -353,7 +353,7 @@ export const SUPPORT_DIRECTORY: readonly SupportEntry[] = [
     name: 'Link2Home',
     phones: ['1800 152 152'],
     hours: '24/7',
-    url: 'https://www.nsw.gov.au/housing/homelessness-support-if-youre-homeless-or-at-risk-of-losing-your-home',
+    url: 'https://www.nsw.gov.au/housing-and-construction/social-affordable/emergency-housing/homelessness',
     urlLabel: 'nsw.gov.au',
   },
   {

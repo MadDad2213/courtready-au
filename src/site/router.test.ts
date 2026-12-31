@@ -175,6 +175,11 @@ describe('site/router.ts', () => {
     }
   });
 
+  it('routes /privacy', () => {
+    expect(parseRoute('/privacy', '', false)).toEqual({ kind: 'privacy' });
+    expect(parseRoute('/privacy/', '', false)).toEqual({ kind: 'privacy' });
+  });
+
   it('collects and restores all tool localStorage sections for encrypted backups', () => {
     const map = new Map<string, string>();
     const mockStorage = {

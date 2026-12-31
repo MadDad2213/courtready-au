@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { loadPdfLib } from './heavyModules';
 import { AlertTriangle, Download, Plus, Upload } from 'lucide-react';
 import { formatAuDate, localIsoDate } from './auDate';
 import { InlineRemove } from './InlineRemove';
@@ -164,6 +164,7 @@ export function LedgerTab() {
   };
 
   const exportPdf = async () => {
+    const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
     const pdf = await PDFDocument.create();
     const font = await pdf.embedFont(StandardFonts.Helvetica);
     const bold = await pdf.embedFont(StandardFonts.HelveticaBold);

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Calendar, Edit3, FileDown, Plus, Sparkles } from 'lucide-react';
-import { PDFDocument, StandardFonts, rgb } from 'pdf-lib';
+import { loadPdfLib } from './heavyModules';
 import type { ExhibitItem } from './types';
 import { InlineRemove } from './InlineRemove';
 
@@ -142,6 +142,7 @@ export function ChronologyTab({
   };
 
   const exportPdf = async () => {
+    const { PDFDocument, StandardFonts, rgb } = await loadPdfLib();
     const pdf = await PDFDocument.create();
     const font = await pdf.embedFont(StandardFonts.Helvetica);
     const bold = await pdf.embedFont(StandardFonts.HelveticaBold);

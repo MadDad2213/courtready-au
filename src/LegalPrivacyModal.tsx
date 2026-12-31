@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Lock, X } from 'lucide-react';
 import { DialogQuickExit } from './DialogQuickExit';
+import { isTauriRuntime } from './site/router';
 
 interface LegalPrivacyModalProps {
   open: boolean;
@@ -88,6 +89,13 @@ export function LegalPrivacyModal({ open, onClose }: LegalPrivacyModalProps) {
                 </div>
               </div>
             </div>
+            {!isTauriRuntime() && (
+              <p style={{ margin: 0 }}>
+                <a href="/privacy" target="_blank" rel="noopener noreferrer">
+                  Read the full privacy policy (opens in a new tab)
+                </a>
+              </p>
+            )}
           </div>
         </div>
       </section>
