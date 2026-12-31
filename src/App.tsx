@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
 import {
   AlertTriangle,
   ArrowDown,
@@ -470,7 +470,12 @@ export function App({
       return true;
     }
   });
-  const [localLoadFailed, setLocalLoadFailed] = useState(false);
+  const [reminderStatus, setReminderStatus] = useState<'loading' | 'failed' | 'ready'>('loading');
+  // Lets a finished read or write check which matter is on screen now
+  const activeMatterId = useRef(matter.id);
+  useLayoutEffect(() => {
+    activeMatterId.current = matter.id;
+  }, [matter.id]);
   const [reminderBannerDismissed, setReminderBannerDismissed] = useState(false);
   const [redactExhibit, setRedactExhibit] = useState<ExhibitItem | null>(null);
   const [integrityExhibit, setIntegrityExhibit] = useState<ExhibitItem | null>(null);
@@ -526,11 +531,12 @@ export function App({
         if (active) {
           setExhibits(ex);
           setReminders(rems);
+          setReminderStatus('ready');
         }
       })
       .catch((err) => {
         if (active) {
-          setLocalLoadFailed(true);
+          setReminderStatus('failed');
           setErrorMsg(err instanceof Error ? err.message : 'Failed to load local database.');
         }
       })
@@ -693,12 +699,15 @@ export function App({
   };
 
   const refreshReminders = async (matterId: string) => {
+    setReminders([]);
+    setReminderStatus('loading');
     try {
-      setReminders(await loadReminders(matterId));
-      setLocalLoadFailed(false);
+      const rows = await loadReminders(matterId);
+      if (activeMatterId.current !== matterId) return;
+      mergeReminders(rows, true);
+      setReminderStatus('ready');
     } catch {
-      setReminders([]);
-      setLocalLoadFailed(true);
+      if (activeMatterId.current === matterId) setReminderStatus('failed');
     }
   };
 
@@ -710,8 +719,7 @@ export function App({
     setPendingExport(null);
     setUndoState(null);
     setMatter(found);
-    setExhibits(await loadExhibits(found.id));
-    await refreshReminders(found.id);
+    await Promise.all([loadExhibits(found.id).then(setExhibits), refreshReminders(found.id)]);
   };
 
   const handleCreateMatter = async () => {
@@ -720,7 +728,7 @@ export function App({
     setMatter(created);
     setExhibits([]);
     setReminders([]);
-    setLocalLoadFailed(false);
+    setReminderStatus('ready');
     setPendingExport(null);
     setWarnMsg(null);
     setUndoState(null);
@@ -737,8 +745,7 @@ export function App({
     setMatters(remaining);
     const next = remaining[0];
     setMatter(next);
-    setExhibits(await loadExhibits(next.id));
-    await refreshReminders(next.id);
+    await Promise.all([loadExhibits(next.id).then(setExhibits), refreshReminders(next.id)]);
   };
 
   const handleAutoRenumber = async () => {
@@ -1018,11 +1025,16 @@ export function App({
   };
 
   // Update the list directly after a write: a failed reload would look like a failed save.
-  const mergeReminders = (items: ReminderItem[]) => {
-    const ids = new Set(items.map((r) => r.id));
-    setReminders((prev) =>
-      [...prev.filter((r) => !ids.has(r.id)), ...items].sort((a, b) => a.dueAt - b.dueAt),
-    );
+  // `keepListed` is for loads, where a reminder saved meanwhile is newer than the loaded row.
+  const mergeReminders = (items: ReminderItem[], keepListed = false) => {
+    const incoming = items.filter((r) => r.matterId === activeMatterId.current);
+    setReminders((prev) => {
+      const [older, newer] = keepListed ? [incoming, prev] : [prev, incoming];
+      const newerIds = new Set(newer.map((r) => r.id));
+      return [...older.filter((r) => !newerIds.has(r.id)), ...newer].sort(
+        (a, b) => a.dueAt - b.dueAt,
+      );
+    });
   };
 
   const handleSaveReminder = async (item: ReminderItem) => {
@@ -1488,7 +1500,7 @@ export function App({
       setUndoState(null);
       setExhibits(restoredExhibits);
       setReminders(restoredReminders);
-      setLocalLoadFailed(false);
+      setReminderStatus('ready');
       setArchiveMode(null);
       setArchivePassword('');
       setPendingArchiveFile(null);
@@ -3286,7 +3298,7 @@ export function App({
               matter={matter}
               exhibits={exhibits}
               reminders={reminders}
-              loadStatus={loading ? 'loading' : localLoadFailed ? 'failed' : 'ready'}
+              loadStatus={reminderStatus}
               bannerEnabled={reminderBannerEnabled}
               onToggleBanner={handleToggleReminderBanner}
               onSaveReminder={handleSaveReminder}

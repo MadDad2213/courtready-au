@@ -575,7 +575,7 @@ export function RemindersTab({
       {renderGroup('Later', grouped.upcoming)}
       {renderGroup('Completed', grouped.done)}
 
-      {(reminders.length === 0 || loadStatus === 'failed') && (
+      {(reminders.length === 0 || loadStatus !== 'ready') && (
         <section className="panel">
           {loadStatus === 'loading' && (
             <div className="empty-state" role="status">
