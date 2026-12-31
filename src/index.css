@@ -2641,7 +2641,8 @@ tr.row-drag-over {
     justify-content: flex-start;
   }
 
-  .matter-select-group {
+  .matter-select-group,
+  .matter-bar > .actions {
     display: contents;
   }
 

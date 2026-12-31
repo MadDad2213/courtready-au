@@ -2343,16 +2343,23 @@ export function App({
                       <FolderPlus size={14} /> New Matter
                     </button>
                   </div>
-                  <button
-                    type="button"
-                    className="btn"
-                    aria-expanded={backupOpen}
-                    aria-controls="backup-options"
-                    onClick={() => setBackupOpen((open) => !open)}
-                  >
-                    <Lock size={14} aria-hidden="true" /> Backup
-                    <ChevronDown size={14} aria-hidden="true" className="disclosure-icon" />
-                  </button>
+                  <div className="actions">
+                    <button
+                      type="button"
+                      className="btn"
+                      aria-expanded={backupOpen}
+                      aria-controls="backup-options"
+                      onClick={() => setBackupOpen((open) => !open)}
+                    >
+                      <Lock size={14} aria-hidden="true" /> Backup
+                      <ChevronDown size={14} aria-hidden="true" className="disclosure-icon" />
+                    </button>
+                    {exhibits.length > 0 && !lastBackupAt && (
+                      <span className="badge badge-warn">
+                        <AlertTriangle size={12} aria-hidden="true" /> Not backed up
+                      </span>
+                    )}
+                  </div>
                   <input
                     ref={archiveInputRef}
                     type="file"
