@@ -26,7 +26,7 @@ npm run preview  # Preview dist/ locally
 Note: `npm run build` runs TypeScript checking (`tsc -b`), the Vite bundle build, and SEO prerendering.
 
 ## Key Paths
-- **Public site:** `src/site/` (`SiteRouter.tsx`, `SiteHeader.tsx`, `SiteFooter.tsx`, `router.ts`, `navTabs.ts`, `site.css`) and `src/pages/` (`LandingPage.tsx`, `GuidesPage.tsx`, `guidesData.ts`, `SupportDirectoryPage.tsx`).
+- **Public site:** `src/site/` (`SiteRouter.tsx`, `SiteHeader.tsx`, `SiteFooter.tsx`, `router.ts`, `navTabs.ts`, `site.css`) and `src/pages/` (`LandingPage.tsx`, `GuidesPage.tsx`, `guidesData.ts`, `StartPage.tsx`, `startData.ts` (court lodging steps: check against the court's site and update `lastReviewed` when edited), `SupportDirectoryPage.tsx`).
 - **Workspace (`/app`):** `src/App.tsx` and feature tabs/modals (`PortalTab.tsx`, `ChronologyTab.tsx`, `CrossRefTab.tsx`, `LedgerTab.tsx`, `PrepModeTab.tsx`, `RemindersTab.tsx`, `SearchTab.tsx`, `LawLibraryTab.tsx`, `TroubleshootTab.tsx`, `RedactionModal.tsx`, `PreviewModal.tsx`, `IntegrityModal.tsx`).
 - **Core engines:** `src/db.ts`, `src/pdfBuilder.ts`, `src/portalChecks.ts`, `src/piiDetector.ts`, `src/integrity.ts`, `src/encryptedBackup.ts`, `src/converters.ts`, `src/searchIndex.ts`, `src/annexureCsv.ts`, `src/safety.ts`, `src/lawReference.ts`.
 - **Support directory data:** `src/data/supportDirectory.ts`.

@@ -1,4 +1,5 @@
 import { GUIDE_ARTICLES } from '../pages/guidesData';
+import { START_PATHWAYS } from '../pages/startData';
 import { VALID_NAV_TABS, type NavTabId } from './navTabs';
 
 export { VALID_NAV_TABS, type NavTabId };
@@ -25,6 +26,7 @@ export type RouteMatch =
   | { kind: 'landing' }
   | { kind: 'app'; tab?: NavTabId; sample: boolean }
   | { kind: 'guides'; slug?: string; notFound?: boolean }
+  | { kind: 'start'; slug?: string; notFound?: boolean }
   | { kind: 'support' }
   | { kind: 'programs' }
   | { kind: 'privacy' };
@@ -61,6 +63,17 @@ export function parseRoute(pathname: string, search = '', isTauri = false): Rout
 
   if (path === '/privacy') {
     return { kind: 'privacy' };
+  }
+
+  if (path === '/start') {
+    return { kind: 'start' };
+  }
+
+  if (path.startsWith('/start/')) {
+    const slug = path.slice('/start/'.length).trim();
+    return START_PATHWAYS.some((p) => p.slug === slug)
+      ? { kind: 'start', slug }
+      : { kind: 'start', slug, notFound: true };
   }
 
   if (path === '/guides') {

@@ -243,6 +243,7 @@ export interface AppProps {
   initialTab?: NavTab;
   initialSample?: boolean;
   onNavigateHome?: () => void;
+  onNavigateStart?: () => void;
   onNavigateSupport?: () => void;
 }
 
@@ -252,6 +253,7 @@ export function App({
   initialTab,
   initialSample = false,
   onNavigateHome,
+  onNavigateStart,
   onNavigateSupport,
 }: AppProps = {}) {
   const [lastBackupAt, setLastBackupAt] = useState<string | null>(() => {
@@ -2727,9 +2729,12 @@ export function App({
                       <button
                         type="button"
                         className="btn-link"
-                        onClick={() => setActiveNav('law')}
+                        onClick={onNavigateStart ?? (() => setActiveNav('law'))}
                       >
-                        First time representing yourself? Read the 5-step guide &rarr;
+                        {onNavigateStart
+                          ? 'Never lodged with the court before? Start here'
+                          : 'First time representing yourself? Read the 5-step guide'}{' '}
+                        &rarr;
                       </button>
                     </div>
                   </div>

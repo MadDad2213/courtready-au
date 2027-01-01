@@ -5,6 +5,7 @@ const ROOT_DIR = process.cwd();
 const DIST_DIR = path.resolve(ROOT_DIR, 'dist');
 const INDEX_HTML_PATH = path.join(DIST_DIR, 'index.html');
 const GUIDES_DATA_PATH = path.resolve(ROOT_DIR, 'src/pages/guidesData.ts');
+const START_DATA_PATH = path.resolve(ROOT_DIR, 'src/pages/startData.ts');
 
 // Canonical production origin (override via SITE_URL env var for custom domains).
 const baseDomain = (process.env.SITE_URL || 'https://courtready-au.pages.dev').replace(/\/+$/, '');
@@ -17,8 +18,8 @@ const SHARE_IMAGE_TAGS = [
   `    <meta name="twitter:image" content="${baseDomain}/og-image.png" />`,
 ].join('\n');
 
-function loadGuideRoutes() {
-  const source = fs.readFileSync(GUIDES_DATA_PATH, 'utf8');
+function loadArticleRoutes(dataPath, basePath) {
+  const source = fs.readFileSync(dataPath, 'utf8');
   const articleBlockRe =
     /slug:\s*'([^']+)'[\s\S]*?title:\s*'([^']+)'[\s\S]*?metaDescription:\s*\n?\s*'([^']+)'[\s\S]*?lastReviewed:\s*'([^']+)'/g;
   const routes = [];
@@ -26,7 +27,7 @@ function loadGuideRoutes() {
   while ((match = articleBlockRe.exec(source)) !== null) {
     const [, slug, title, description, lastReviewed] = match;
     routes.push({
-      path: `/guides/${slug}`,
+      path: `${basePath}/${slug}`,
       title: `${title} | CourtReady AU`,
       headline: title,
       description,
@@ -36,7 +37,7 @@ function loadGuideRoutes() {
     });
   }
   if (routes.length === 0) {
-    throw new Error(`Could not extract guide metadata from ${GUIDES_DATA_PATH}`);
+    throw new Error(`Could not extract page metadata from ${dataPath}`);
   }
   return routes;
 }
@@ -87,7 +88,17 @@ const ROUTES = [
     schemaType: 'WebPage',
     priority: '0.5',
   },
-  ...loadGuideRoutes(),
+  {
+    path: '/start',
+    title: 'Start Here: Lodging With the Family Court | CourtReady AU',
+    headline: 'Start here: lodging with the family court',
+    description:
+      'Never lodged anything with the family court before? Plain-English steps for parenting, property, divorce, consent orders and responding to court papers in Australia.',
+    schemaType: 'CollectionPage',
+    priority: '0.9',
+  },
+  ...loadArticleRoutes(START_DATA_PATH, '/start'),
+  ...loadArticleRoutes(GUIDES_DATA_PATH, '/guides'),
 ];
 
 function escapeHtml(value) {
@@ -143,7 +154,7 @@ function buildJsonLd(route) {
 }
 
 function buildFallbackBody(title, description) {
-  return `<div id="root"><main style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#1F2937"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><p><a href="/">Home</a> · <a href="/guides">Guides</a> · <a href="/programs">Programs</a> · <a href="/support">Crisis &amp; Support</a> · <a href="/privacy">Privacy</a> · <a href="/app">Open App — Free</a></p></main></div>`;
+  return `<div id="root"><main style="max-width:760px;margin:48px auto;padding:0 20px;font-family:system-ui,sans-serif;color:#1F2937"><h1>${escapeHtml(title)}</h1><p>${escapeHtml(description)}</p><p><a href="/">Home</a> · <a href="/start">Start Here</a> · <a href="/guides">Guides</a> · <a href="/programs">Programs</a> · <a href="/support">Crisis &amp; Support</a> · <a href="/privacy">Privacy</a> · <a href="/app">Open App — Free</a></p></main></div>`;
 }
 
 function replaceMeta(html, route) {

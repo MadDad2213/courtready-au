@@ -4,7 +4,7 @@ import { SiteLink } from './SiteLink';
 
 interface SiteHeaderProps {
   subtitle: string;
-  activeRoute?: 'home' | 'guides' | 'support' | 'programs';
+  activeRoute?: 'home' | 'start' | 'guides' | 'support' | 'programs';
 }
 
 export function SiteHeader({ subtitle, activeRoute }: SiteHeaderProps) {
@@ -39,6 +39,13 @@ export function SiteHeader({ subtitle, activeRoute }: SiteHeaderProps) {
               aria-current={activeRoute === 'home' ? 'page' : undefined}
             >
               Home
+            </SiteLink>
+            <SiteLink
+              to="/start"
+              className={`site-nav-link ${activeRoute === 'start' ? 'active' : ''}`}
+              aria-current={activeRoute === 'start' ? 'page' : undefined}
+            >
+              Start Here
             </SiteLink>
             <SiteLink
               to="/guides"

@@ -4,6 +4,8 @@ import { GuidesPage } from '../pages/GuidesPage';
 import { LandingPage } from '../pages/LandingPage';
 import { PrivacyPage } from '../pages/PrivacyPage';
 import { ProgramsDirectoryPage } from '../pages/ProgramsDirectoryPage';
+import { START_PATHWAYS } from '../pages/startData';
+import { StartPage } from '../pages/StartPage';
 import { SupportDirectoryPage } from '../pages/SupportDirectoryPage';
 import { isTauriRuntime, navigateTo, parseRoute, type RouteMatch } from './router';
 
@@ -42,6 +44,17 @@ function getRouteMeta(route: RouteMatch): { title: string; description: string }
       title: 'Plain-English Family Court Guides | CourtReady AU',
       description:
         'Plain-English guides for self-represented litigants: splitting PDFs under 30MB for ComCourts, FCFCOA Rule 5.08 limits, annexure labelling, and court prep checklists.',
+    };
+  }
+  if (route.kind === 'start') {
+    const pathway = START_PATHWAYS.find((p) => p.slug === route.slug);
+    if (pathway) {
+      return { title: `${pathway.title} | CourtReady AU`, description: pathway.metaDescription };
+    }
+    return {
+      title: 'Start Here: Lodging With the Family Court | CourtReady AU',
+      description:
+        'Never lodged anything with the family court before? Plain-English steps for parenting, property, divorce, consent orders and responding to court papers in Australia.',
     };
   }
   if (route.kind === 'support') {
@@ -129,6 +142,7 @@ export function SiteRouter() {
           initialTab={route.tab}
           initialSample={route.sample}
           onNavigateHome={isTauriRuntime() ? undefined : () => navigateTo('/')}
+          onNavigateStart={isTauriRuntime() ? undefined : () => navigateTo('/start')}
           onNavigateSupport={isTauriRuntime() ? undefined : () => navigateTo('/support')}
         />
       </Suspense>
@@ -137,6 +151,10 @@ export function SiteRouter() {
 
   if (route.kind === 'guides') {
     return <GuidesPage slug={route.slug} notFound={route.notFound} />;
+  }
+
+  if (route.kind === 'start') {
+    return <StartPage slug={route.slug} notFound={route.notFound} />;
   }
 
   if (route.kind === 'support') {

@@ -11,6 +11,7 @@ export const BACKUP_LOCAL_STORAGE_KEYS = [
   'courtready-prep-pins',
   'courtready-prep-checklist',
   'courtready-law-pins',
+  'courtready-start-progress',
 ] as const;
 
 export type BackupLocalData = Partial<Record<(typeof BACKUP_LOCAL_STORAGE_KEYS)[number], string>>;

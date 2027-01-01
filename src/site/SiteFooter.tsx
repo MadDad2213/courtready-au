@@ -57,6 +57,7 @@ export function SiteFooter() {
         <nav className="site-footer-links" aria-label="Footer navigation">
           <SiteLink to="/app">Open App</SiteLink>
           <SiteLink to="/app?sample=1">Example Bundle</SiteLink>
+          <SiteLink to="/start">Start Here</SiteLink>
           <SiteLink to="/guides">Guides</SiteLink>
           <SiteLink to="/programs">Programs</SiteLink>
           <SiteLink to="/support">Crisis &amp; Support</SiteLink>
